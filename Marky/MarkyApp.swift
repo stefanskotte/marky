@@ -7,6 +7,7 @@ extension UTType {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillFinishLaunching(_ notification: Notification) {
+        MarkdownRenderer.warmUp(options: UserDefaults.standard.renderOptions)
         migrateOldDefaults()
         AppearanceMode.current.apply()
         SharedSettings.publish()
@@ -26,9 +27,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         _ = Updater.shared
-        // Files opened from Finder arrive around launch; only restore the last
-        // session (or ask for a file) on a plain launch.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+        // Files opened from Finder arrive (application(_:open:)) before this point, so a window
+        // exists by now when Marky was launched with a file. Only a plain launch restores the
+        // last session (or asks for a file).
+        DispatchQueue.main.async {
             MainActor.assumeIsolated {
                 DefaultApp.askOnFirstRun()
                 let manager = WindowManager.shared

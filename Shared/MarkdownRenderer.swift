@@ -62,6 +62,33 @@ final class MarkdownRenderer {
         return output
     }
 
+    // MARK: - Shared instance
+
+    private static let sharedLock = NSLock()
+    private static var sharedInstance: MarkdownRenderer?
+    private static var sharedMade = false
+
+    /// Builds the shared renderer (~25 ms of loading scripts into JavaScriptCore) on a background
+    /// thread, so it is ready by the time the first document needs it.
+    static func warmUp(options: Options = Options()) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            _ = renderShared("# Marky\n", options: options)
+        }
+    }
+
+    /// Renders with one long-lived renderer per process (the app, or the Quick Look extension,
+    /// which handles many previews). Calls are serialised; a call made while warmUp is still
+    /// building the renderer waits for it rather than building a second one.
+    static func renderShared(_ markdown: String, options: Options = Options()) -> Output? {
+        sharedLock.lock()
+        defer { sharedLock.unlock() }
+        if !sharedMade {
+            sharedInstance = MarkdownRenderer()
+            sharedMade = true
+        }
+        return sharedInstance?.render(markdown, options: options)
+    }
+
     // MARK: - Page assembly
 
     static let stylesheet = resource("markdown", "css")

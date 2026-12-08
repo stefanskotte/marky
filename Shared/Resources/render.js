@@ -107,6 +107,61 @@
     });
   }
 
+  // :shortcode: emoji as on GitHub. markdown-it-emoji's own rule matches text against one regex of
+  // ~1,900 alternatives, which JavaScriptCore runs ~40x slower than the rest of the render put
+  // together; looking each :word: up in its table gives the same result. Its table is read by
+  // running its loader against a stand-in that stops at the first assign() (the merged options).
+  var emojiDefs = (function () {
+    if (!g.markdownitEmoji) return null;
+    var defs = null;
+    try {
+      g.markdownitEmoji({ utils: { assign: function (a, b) { defs = b && b.defs; throw 0; } } });
+    } catch (e) { /* expected */ }
+    return defs && typeof defs === "object" ? defs : null;
+  })();
+
+  function emojiPlugin(md) {
+    var has = Object.prototype.hasOwnProperty;
+    var code = /:([a-z0-9_+-]+):/gi;
+    md.renderer.rules.emoji = function (toks, i) { return toks[i].content; };
+    md.core.ruler.after("linkify", "marky_emoji", function (state) {
+      var blocks = state.tokens;
+      for (var b = 0; b < blocks.length; b++) {
+        if (blocks[b].type !== "inline") continue;
+        var ch = blocks[b].children, autolink = 0;
+        for (var i = ch.length - 1; i >= 0; i--) {
+          var t = ch[i];
+          // Walking backwards: link_close comes first. Leave autolinked URLs alone.
+          if (t.type === "link_close" && t.info === "auto") autolink++;
+          if (t.type === "link_open" && t.info === "auto") autolink--;
+          if (t.type !== "text" || autolink > 0 || t.content.indexOf(":") < 0) continue;
+          var text = t.content, out = [], last = 0, m;
+          code.lastIndex = 0;
+          while ((m = code.exec(text))) {
+            if (!has.call(emojiDefs, m[1])) { code.lastIndex = m.index + 1; continue; }
+            if (m.index > last) {
+              var before = new state.Token("text", "", 0);
+              before.content = text.slice(last, m.index);
+              out.push(before);
+            }
+            var e = new state.Token("emoji", "", 0);
+            e.markup = m[1];
+            e.content = emojiDefs[m[1]];
+            out.push(e);
+            last = code.lastIndex;
+          }
+          if (!out.length) continue;
+          if (last < text.length) {
+            var after = new state.Token("text", "", 0);
+            after.content = text.slice(last);
+            out.push(after);
+          }
+          ch.splice.apply(ch, [i, 1].concat(out));
+        }
+      }
+    });
+  }
+
   // YAML front matter → small collapsible metadata table.
   function splitFrontMatter(src) {
     var m = /^---[ \t]*\r?\n([\s\S]*?)\r?\n(---|\.\.\.)[ \t]*(\r?\n|$)/.exec(src);
@@ -145,7 +200,8 @@
     });
     if (g.markdownitFootnote) md.use(g.markdownitFootnote);
     // :smile: shortcodes as on GitHub; no :) style shortcuts (GitHub leaves those alone).
-    if (g.markdownitEmoji) md.use(g.markdownitEmoji, { shortcuts: {} });
+    if (emojiDefs) md.use(emojiPlugin);
+    else if (g.markdownitEmoji) md.use(g.markdownitEmoji, { shortcuts: {} });
     md.use(taskListPlugin).use(alertsPlugin).use(anchorsPlugin);
 
     // Tables scroll horizontally instead of blowing out the layout.

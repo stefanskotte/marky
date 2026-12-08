@@ -12,9 +12,11 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
             ?? String(data: data, encoding: .utf16)
             ?? String(decoding: data, as: UTF8.self)
 
-        guard let renderer = MarkdownRenderer() else { throw CocoaError(.fileReadUnknown) }
         let settings = SharedSettings.group ?? UserDefaults.standard
-        let output = renderer.render(text, options: settings.renderOptions)
+        // The extension process usually serves many previews, so the renderer is kept between them.
+        guard let output = MarkdownRenderer.renderShared(text, options: settings.renderOptions) else {
+            throw CocoaError(.fileReadUnknown)
+        }
         var attachments: [String: QLPreviewReplyAttachment] = [:]
         let html = RootRelativePaths.resolve(in: output.html, document: url)
         let body = Self.inlineLocalImages(in: html, relativeTo: url, attachments: &attachments)

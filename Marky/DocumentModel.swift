@@ -50,8 +50,6 @@ final class DocumentModel: ObservableObject {
     private var lastOptions = UserDefaults.standard.renderOptions
     private var scanGeneration = 0
 
-    private static let renderer = MarkdownRenderer()
-
     /// - Parameters:
     ///   - root: folder for the Files sidebar; defaults to the file's project root.
     ///   - inheriting: tab whose sidebar state the new tab copies.
@@ -130,7 +128,7 @@ final class DocumentModel: ObservableObject {
     // MARK: Rendering
 
     private func render() {
-        let output = Self.renderer?.render(text, options: UserDefaults.standard.renderOptions)
+        let output = MarkdownRenderer.renderShared(text, options: UserDefaults.standard.renderOptions)
             ?? MarkdownRenderer.Output(html: "<p>Renderer failed to load.</p>", headings: [], title: nil)
         html = RootRelativePaths.resolve(in: output.html, document: fileURL)
         headings = output.headings
@@ -195,7 +193,7 @@ final class DocumentModel: ObservableObject {
         }
         fileURL = url
         text = newText
-        let output = Self.renderer?.render(text, options: UserDefaults.standard.renderOptions)
+        let output = MarkdownRenderer.renderShared(text, options: UserDefaults.standard.renderOptions)
         html = output?.html ?? ""
         headings = output?.headings ?? []
         title = output?.title
