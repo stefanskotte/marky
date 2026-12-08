@@ -7,6 +7,22 @@
     <language>en</language>
     <!-- releases: newest first, added by scripts/publish-release.sh -->
     <item>
+      <title>Marky 1.3.2</title>
+      <pubDate>Tue, 08 Dec 2026 14:45:47 GMT</pubDate>
+      <sparkle:version>1.3.2</sparkle:version>
+      <sparkle:shortVersionString>1.3.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/stefanskotte/marky/releases/tag/v1.3.2</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h2 dir="auto">What's new</h2>
+<ul dir="auto">
+<li><strong>Much faster rendering.</strong> A typical README now renders in about 7 ms instead of 170 ms, and very large files in well under a second instead of many seconds. This speeds up opening files, switching between them and reloading when they change.</li>
+<li><strong>Faster Quick Look previews</strong>, for the same reason, and because the preview renderer is now kept between previews.</li>
+<li><strong>Faster start-up</strong> when Marky reopens your last tabs.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/stefanskotte/marky/releases/download/v1.3.2/Marky-1.3.2.dmg" length="2756578" type="application/x-apple-diskimage"
+                 sparkle:edSignature="SYiZdBrpywxpIudRKaRrPEV6ZNG5uASI+mP31txfmT0bkCCTZhE+T8MeyCqF6Md/l+l0fcnNoEPSWbdLBq/UBg=="/>
+    </item>
+    <item>
       <title>Marky 1.3.1</title>
       <pubDate>Thu, 26 Nov 2026 22:43:20 GMT</pubDate>
       <sparkle:version>1.3.1</sparkle:version>
