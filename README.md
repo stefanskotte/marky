@@ -36,6 +36,11 @@ default app for `.md` files (also in Settings).
   **Export for GitHub…** (File menu) writes a copy of the file in which each diagram is an SVG image (saved
   in a `wavedrom` folder next to it) with its source under a collapsed **Show code**, so GitHub shows the
   diagrams too
+- [Mermaid](https://mermaid.js.org) diagrams in ` ```mermaid ` blocks (flowcharts, sequence, class, state,
+  Gantt, pie, ER, mind maps and the rest), drawn as images in light and dark with the source under
+  **Show code**. Mermaid (~6 MB) is loaded only when a document has a diagram, in a hidden web view that
+  runs nothing from the page; the first diagram of a session takes about half a second. GitHub draws these
+  blocks itself, so they need no export. Quick Look shows them as code
 - **Quick Look**: press Space on a `.md` file in Finder. It uses the app's appearance, font, size, width and
   highlighting settings
 - Reloads automatically when the file changes on disk, keeping your scroll position (works with editors
@@ -130,6 +135,12 @@ github-markdown-css by `scripts/vendor-github-css.py`, and `wavedrom.min.js` by 
 [`Shared/Resources/THIRD-PARTY-LICENSES.txt`](Shared/Resources/THIRD-PARTY-LICENSES.txt), which is also
 shipped inside the app.
 
+The app (not Quick Look) also bundles [Mermaid](https://github.com/mermaid-js/mermaid) (MIT), whose
+single-file build includes d3, dagre, cytoscape, ELK (EPL 2.0), KaTeX, DOMPurify, Chevrotain and others.
+`mermaid.min.js` and the license texts of all of them,
+[`Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt`](Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt),
+come from `scripts/vendor-mermaid.sh`.
+
 ## Known limitations
 
 - Quick Look follows the app's settings only in signed Release builds (they share an App Group); Debug
@@ -153,6 +164,7 @@ shipped inside the app.
 - [x] **Same-name tabs** show their folder, done 2026-11-26.
 - [x] **Automatic updates** (Sparkle 2, `scripts/publish-release.sh`), done 2026-11-26.
 - [x] **Themes and formats:** GitHub style + emoji shortcodes, done 2026-11-26. Other themes, user CSS,
-  Mermaid, KaTeX and wiki-links were considered and dropped to keep Marky small (2026-11-26).
+  KaTeX and wiki-links were considered and dropped to keep Marky small (2026-11-26). Mermaid was dropped
+  then too, and added on 2026-12-12, loaded only for documents that use it.
 - [x] **Folder navigation and tabs:** Files sidebar + native tabs (⌘T / ⌘W), done 2026-11-26.
 - [x] **Quick Look relative images**: fixed 2026-11-26 with a read-only sandbox exception.

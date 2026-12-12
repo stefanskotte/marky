@@ -15,6 +15,8 @@ final class MarkdownRenderer {
         let html: String
         let headings: [Heading]
         let title: String?
+        /// ```mermaid sources that have no drawing yet (see `storeMermaid`); shown as code for now.
+        var mermaidPending: [String]? = nil
     }
 
     struct Options {
@@ -103,6 +105,17 @@ final class MarkdownRenderer {
             sharedMade = true
         }
         return sharedInstance?.waveDromBlocks(markdown) ?? []
+    }
+
+    /// Hands drawn Mermaid diagrams (source → svg, width, height, or error) to the shared
+    /// renderer, which shows them in place of those blocks from the next render on.
+    static func storeMermaid(_ results: [String: [String: String]]) {
+        guard !results.isEmpty else { return }
+        sharedLock.lock()
+        defer { sharedLock.unlock() }
+        guard let context = sharedInstance?.context,
+              let fn = context.objectForKeyedSubscript("markyMermaidStore"), !fn.isUndefined else { return }
+        fn.call(withArguments: [results])
     }
 
     // MARK: - Shared instance

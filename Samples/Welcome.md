@@ -58,6 +58,13 @@ Inline `code`, ~~strikethrough~~ and a footnote.[^1]
 ]}
 ```
 
+## Mermaid
+
+```mermaid
+flowchart LR
+  Write --> Save --> Marky[Marky shows it]
+```
+
 ## Table
 
 | Shortcut | Action          |

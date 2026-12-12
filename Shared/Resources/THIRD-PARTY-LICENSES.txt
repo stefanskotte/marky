@@ -1,4 +1,5 @@
-Marky bundles the following third-party software.
+Marky bundles the following third-party software. The app also bundles Mermaid and the packages its
+build includes; their licenses are in THIRD-PARTY-LICENSES-MERMAID.txt, next to this file in the app.
 
 ================================================================
 markdown-it 14.1.0

@@ -194,11 +194,51 @@
         return '<div class="wavedrom"><img alt="WaveDrom diagram"' +
           (w ? ' width="' + w[1] + '"' : "") + (h ? ' height="' + h[1] + '"' : "") +
           ' src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '"></div>\n' +
-          '<details class="wavedrom-code"><summary>Show code</summary>\n' + code + "</details>\n";
+          '<details class="diagram-code"><summary>Show code</summary>\n' + code + "</details>\n";
       } catch (e) {
-        return '<div class="wavedrom-error">WaveDrom: ' + escapeHtml(e && e.message || e) + "</div>\n" +
+        return '<div class="diagram-error">WaveDrom: ' + escapeHtml(e && e.message || e) + "</div>\n" +
           fence(toks, i, options, env, self);
       }
+    };
+  }
+
+  // ```mermaid fences → Mermaid diagrams. Mermaid needs a browser to lay out text, so the app draws
+  // them in a hidden web view (Marky/MermaidRenderer.swift) and hands the SVGs back through
+  // markyMermaidStore; until then (and always in Quick Look) a block shows as code, and its source
+  // is listed in the render's mermaidPending.
+  var mermaidStore = {}, mermaidStored = 0;
+  var hasOwn = Object.prototype.hasOwnProperty;
+
+  g.markyMermaidStore = function (results) {
+    if (mermaidStored > 500) { mermaidStore = {}; mermaidStored = 0; }
+    for (var src in results) {
+      if (!hasOwn.call(results, src)) continue;
+      if (!hasOwn.call(mermaidStore, src)) mermaidStored++;
+      mermaidStore[src] = results[src];
+    }
+  };
+
+  function mermaidPlugin(md) {
+    var fence = md.renderer.rules.fence;
+    md.renderer.rules.fence = function (toks, i, options, env, self) {
+      var lang = (toks[i].info || "").trim().split(/\s+/)[0].toLowerCase();
+      if (lang !== "mermaid") return fence(toks, i, options, env, self);
+      var src = toks[i].content;
+      var code = fence(toks, i, options, env, self);
+      var done = hasOwn.call(mermaidStore, src) ? mermaidStore[src] : null;
+      if (!done) {
+        env.mermaidPending = env.mermaidPending || [];
+        if (env.mermaidPending.indexOf(src) < 0) env.mermaidPending.push(src);
+        return code;
+      }
+      if (!done.svg) {
+        return '<div class="diagram-error">Mermaid: ' + escapeHtml(done.error || "unknown error") + "</div>\n" + code;
+      }
+      return '<div class="mermaid"><img alt="Mermaid diagram"' +
+        (done.width ? ' width="' + escapeHtml(done.width) + '"' : "") +
+        (done.height ? ' height="' + escapeHtml(done.height) + '"' : "") +
+        ' src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(done.svg) + '"></div>\n' +
+        '<details class="diagram-code"><summary>Show code</summary>\n' + code + "</details>\n";
     };
   }
 
@@ -242,7 +282,7 @@
     // :smile: shortcodes as on GitHub; no :) style shortcuts (GitHub leaves those alone).
     if (emojiDefs) md.use(emojiPlugin);
     else if (g.markdownitEmoji) md.use(g.markdownitEmoji, { shortcuts: {} });
-    md.use(taskListPlugin).use(alertsPlugin).use(anchorsPlugin).use(waveDromPlugin);
+    md.use(taskListPlugin).use(alertsPlugin).use(anchorsPlugin).use(waveDromPlugin).use(mermaidPlugin);
 
     // Tables scroll horizontally instead of blowing out the layout.
     md.renderer.rules.table_open = function () { return '<div class="table-wrap"><table>\n'; };
@@ -286,6 +326,7 @@
     var html = fm.html + md.render(fm.body, env);
     var headings = env.headings || [];
     var h1 = headings.filter(function (h) { return h.level === 1; })[0];
-    return JSON.stringify({ html: html, headings: headings, title: h1 ? h1.text : null });
+    return JSON.stringify({ html: html, headings: headings, title: h1 ? h1.text : null,
+                           mermaidPending: env.mermaidPending || null });
   };
 })();

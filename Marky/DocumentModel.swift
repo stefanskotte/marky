@@ -49,6 +49,7 @@ final class DocumentModel: ObservableObject {
     private var lastStyle = UserDefaults.standard.pageStyle
     private var lastOptions = UserDefaults.standard.renderOptions
     private var scanGeneration = 0
+    private var mermaidRequested = Set<String>()
 
     /// - Parameters:
     ///   - root: folder for the Files sidebar; defaults to the file's project root.
@@ -134,6 +135,20 @@ final class DocumentModel: ObservableObject {
         headings = output.headings
         title = output.title
         pushContent()
+        drawMermaid(output.mermaidPending)
+    }
+
+    /// Mermaid blocks show as code until they are drawn (in the background, the first time a
+    /// document has them); then the page is rendered again with the diagrams.
+    private func drawMermaid(_ sources: [String]?) {
+        // Each source is asked for once, so a renderer that can't store results can't loop.
+        let sources = (sources ?? []).filter { !mermaidRequested.contains($0) }
+        guard !sources.isEmpty else { return }
+        mermaidRequested.formUnion(sources)
+        Task { [weak self] in
+            await MermaidRenderer.shared.draw(sources)
+            self?.render()
+        }
     }
 
     func fullPage() -> String {
@@ -199,6 +214,7 @@ final class DocumentModel: ObservableObject {
         title = output?.title
         watch()
         loadPage()
+        drawMermaid(output?.mermaidPending)
         NSDocumentController.shared.noteNewRecentDocumentURL(url)
 
         if !url.path.hasPrefix(rootURL.path + "/") {
