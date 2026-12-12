@@ -7,6 +7,25 @@
     <language>en</language>
     <!-- releases: newest first, added by scripts/publish-release.sh -->
     <item>
+      <title>Marky 1.4.0</title>
+      <pubDate>Sat, 12 Dec 2026 16:03:51 GMT</pubDate>
+      <sparkle:version>1.4.0</sparkle:version>
+      <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/stefanskotte/marky/releases/tag/v1.4.0</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h2 dir="auto">WaveDrom diagrams</h2>
+<p dir="auto">Marky now draws <a href="https://wavedrom.com" rel="nofollow">WaveDrom</a> diagrams written in <code class="notranslate">```wavedrom</code> code blocks, in the app and in Quick Look:</p>
+<ul dir="auto">
+<li>timing diagrams (<code class="notranslate">signal</code>)</li>
+<li>register bit-field diagrams (<code class="notranslate">reg</code>)</li>
+<li>logic circuits (<code class="notranslate">assign</code>)</li>
+</ul>
+<p dir="auto">They follow light and dark mode. A block WaveDrom can't read is shown as code, with the reason above it.</p>
+<p dir="auto">WaveDrom is loaded only for documents that contain such a block, so other files open as fast as before. GitHub itself shows these blocks as plain code.</p>]]></description>
+      <enclosure url="https://github.com/stefanskotte/marky/releases/download/v1.4.0/Marky-1.4.0.dmg" length="2834740" type="application/x-apple-diskimage"
+                 sparkle:edSignature="tpfFPg7HFzR5gVBNqzHn2aS3WqpuHn6RhbdDFfWuTjUrgTqGGCvicAzdGcImNKI8Eu7U+cMI+5/7FAo2blixBg=="/>
+    </item>
+    <item>
       <title>Marky 1.3.2</title>
       <pubDate>Tue, 08 Dec 2026 14:45:47 GMT</pubDate>
       <sparkle:version>1.3.2</sparkle:version>
