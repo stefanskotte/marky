@@ -162,6 +162,31 @@
     });
   }
 
+  // ```wavedrom fences → WaveDrom diagrams (timing, register bit fields, logic). wavedrom.min.js
+  // is loaded by the app only for documents that contain one, so it may be missing here. Each
+  // diagram becomes a self-contained SVG image: WaveDrom's own <style> can't reach the page, and
+  // the page still runs no script. A block WaveDrom can't read stays code, with the reason.
+  var waveIndex = 0;
+  function waveDromPlugin(md) {
+    var fence = md.renderer.rules.fence;
+    md.renderer.rules.fence = function (toks, i, options, env, self) {
+      var lang = (toks[i].info || "").trim().split(/\s+/)[0].toLowerCase();
+      if (lang !== "wavedrom" || !g.markyWaveDrom) return fence(toks, i, options, env, self);
+      try {
+        var svg = g.markyWaveDrom(toks[i].content, waveIndex++);
+        // Transparent instead of white, so the page shows through (and dark mode can invert it).
+        svg = svg.replace(/style="stroke:none;fill:white"/g, 'style="stroke:none;fill:none"');
+        var w = /<svg[^>]*\swidth="([\d.]+)"/.exec(svg), h = /<svg[^>]*\sheight="([\d.]+)"/.exec(svg);
+        return '<div class="wavedrom"><img alt="WaveDrom diagram"' +
+          (w ? ' width="' + w[1] + '"' : "") + (h ? ' height="' + h[1] + '"' : "") +
+          ' src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '"></div>\n';
+      } catch (e) {
+        return '<div class="wavedrom-error">WaveDrom: ' + escapeHtml(e && e.message || e) + "</div>\n" +
+          fence(toks, i, options, env, self);
+      }
+    };
+  }
+
   // YAML front matter → small collapsible metadata table.
   function splitFrontMatter(src) {
     var m = /^---[ \t]*\r?\n([\s\S]*?)\r?\n(---|\.\.\.)[ \t]*(\r?\n|$)/.exec(src);
@@ -202,7 +227,7 @@
     // :smile: shortcodes as on GitHub; no :) style shortcuts (GitHub leaves those alone).
     if (emojiDefs) md.use(emojiPlugin);
     else if (g.markdownitEmoji) md.use(g.markdownitEmoji, { shortcuts: {} });
-    md.use(taskListPlugin).use(alertsPlugin).use(anchorsPlugin);
+    md.use(taskListPlugin).use(alertsPlugin).use(anchorsPlugin).use(waveDromPlugin);
 
     // Tables scroll horizontally instead of blowing out the layout.
     md.renderer.rules.table_open = function () { return '<div class="table-wrap"><table>\n'; };

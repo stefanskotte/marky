@@ -48,6 +48,16 @@ brew install --cask marky   # not yet :)
 
 Inline `code`, ~~strikethrough~~ and a footnote.[^1]
 
+## WaveDrom
+
+```wavedrom
+{ signal: [
+  { name: "clk",  wave: "p......" },
+  { name: "data", wave: "x.345x.", data: ["head", "body", "tail"] },
+  { name: "req",  wave: "0.1..0." }
+]}
+```
+
 ## Table
 
 | Shortcut | Action          |

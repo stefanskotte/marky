@@ -49,7 +49,23 @@ final class MarkdownRenderer {
         self.renderFunction = fn
     }
 
+    private var waveDromLoaded = false
+
+    /// WaveDrom (~130 KB) is evaluated only once a document has a ```wavedrom block, so other
+    /// documents and the first render pay nothing for it.
+    private func loadWaveDromIfNeeded(for markdown: String) {
+        guard !waveDromLoaded, markdown.range(of: "wavedrom", options: .caseInsensitive) != nil else { return }
+        waveDromLoaded = true
+        guard let url = Self.bundle.url(forResource: "wavedrom.min", withExtension: "js"),
+              let source = try? String(contentsOf: url, encoding: .utf8) else {
+            NSLog("Marky: missing resource wavedrom.min.js")
+            return
+        }
+        context.evaluateScript(source, withSourceURL: url)
+    }
+
     func render(_ markdown: String, options: Options = Options()) -> Output {
+        loadWaveDromIfNeeded(for: markdown)
         let opts: [String: Any] = ["highlight": options.highlightCode, "typographer": options.smartTypography]
         guard let json = renderFunction.call(withArguments: [markdown, opts])?.toString(),
               let data = json.data(using: .utf8),

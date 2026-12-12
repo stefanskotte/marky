@@ -255,7 +255,18 @@ mark.marky-hit.current { background: var(--mark-current); color: #1f2328; }
 html.gh, html.gh body { background: var(--bgColor-default); color: var(--fgColor-default); }
 html.gh .markdown-body { font-size: var(--marky-size); background: transparent; }
 
+/* WaveDrom diagrams: SVG images, shown at their own size (wide ones scroll). They are drawn black
+   on a transparent background; dark mode inverts them and turns the hues back round. */
+.wavedrom { margin: 0 0 16px; overflow-x: auto; }
+#content .wavedrom img { max-width: none; display: block; }
+.wavedrom-error { color: var(--alert-caution); font-size: 0.875em; margin-bottom: 4px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wavedrom img { filter: invert(1) hue-rotate(180deg); }
+}
+:root[data-theme="dark"] .wavedrom img { filter: invert(1) hue-rotate(180deg); }
+
 @media print {
+  .wavedrom img { filter: none !important; }
   :root {
     color-scheme: light;
     --bg: #fff; --fg: #000; --muted: #444; --pre-bg: #f6f8fa; --code-bg: #eff1f3;

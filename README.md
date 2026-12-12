@@ -30,6 +30,9 @@ default app for `.md` files (also in Settings).
 - Two styles: **Marky** (its own, follows your font choice) or **GitHub** (exactly as on github.com, via
   [github-markdown-css](https://github.com/sindresorhus/github-markdown-css)); both light and dark
 - `:emoji:` shortcodes as on GitHub (`:rocket:` → 🚀)
+- [WaveDrom](https://wavedrom.com) diagrams in ` ```wavedrom ` blocks: timing diagrams, register bit fields
+  and logic circuits, in light and dark (GitHub itself shows these blocks as code). A block WaveDrom can't
+  read stays code, with the reason above it
 - **Quick Look**: press Space on a `.md` file in Finder. It uses the app's appearance, font, size, width and
   highlighting settings
 - Reloads automatically when the file changes on disk, keeping your scroll position (works with editors
@@ -113,12 +116,14 @@ Change All…
 
 ## Third-party software
 
-Marky bundles [markdown-it](https://github.com/markdown-it/markdown-it) and
+Marky bundles [markdown-it](https://github.com/markdown-it/markdown-it),
 [markdown-it-footnote](https://github.com/markdown-it/markdown-it-footnote),
-[markdown-it-emoji](https://github.com/markdown-it/markdown-it-emoji) and
-[github-markdown-css](https://github.com/sindresorhus/github-markdown-css) (MIT), and
+[markdown-it-emoji](https://github.com/markdown-it/markdown-it-emoji),
+[github-markdown-css](https://github.com/sindresorhus/github-markdown-css),
+[WaveDrom](https://github.com/wavedrom/wavedrom) with its parts and [json5](https://github.com/json5/json5) (MIT), and
 [highlight.js](https://github.com/highlightjs/highlight.js) (BSD 3-Clause). `github.css` is generated from
-github-markdown-css by `scripts/vendor-github-css.py`. Their license texts are in
+github-markdown-css by `scripts/vendor-github-css.py`, and `wavedrom.min.js` by `scripts/vendor-wavedrom.sh`
+(loaded only for documents with a `wavedrom` block). Their license texts are in
 [`Shared/Resources/THIRD-PARTY-LICENSES.txt`](Shared/Resources/THIRD-PARTY-LICENSES.txt), which is also
 shipped inside the app.
 
