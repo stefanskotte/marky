@@ -18,10 +18,20 @@ pub fn after_load(window: &ViewerWindow) {
 fn debug_eval(window: &ViewerWindow) {
     use std::sync::atomic::{AtomicBool, Ordering};
     static DONE: AtomicBool = AtomicBool::new(false);
-    let Ok(script) = std::env::var("MARKY_DEBUG_EVAL") else { return };
+    if std::env::var_os("MARKY_DEBUG_EVAL").is_none() && std::env::var_os("MARKY_DEBUG_FIND").is_none() {
+        return;
+    }
     if DONE.swap(true, Ordering::SeqCst) {
         return;
     }
+    // `MARKY_DEBUG_FIND=<text>` opens the find bar with <text>; `MARKY_DEBUG_ZOOM=<level>` zooms.
+    if let Ok(text) = std::env::var("MARKY_DEBUG_FIND") {
+        window.find(Some(&text));
+    }
+    if let Some(level) = std::env::var("MARKY_DEBUG_ZOOM").ok().and_then(|z| z.parse::<f64>().ok()) {
+        window.zoom(Some(level - 1.0));
+    }
+    let Ok(script) = std::env::var("MARKY_DEBUG_EVAL") else { return };
     use webkit::prelude::*;
     window.view.evaluate_javascript(&script, Some(window::WORLD), None, gio::Cancellable::NONE, |r| {
         if let Err(e) = r {

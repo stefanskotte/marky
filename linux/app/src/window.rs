@@ -44,8 +44,15 @@ pub struct ViewerWindow {
     title: adw::WindowTitle,
     outline: gtk::ListBox,
     outline_button: gtk::MenuButton,
+    search_bar: gtk::SearchBar,
+    search_entry: gtk::SearchEntry,
+    search_count: gtk::Label,
     state: Rc<RefCell<State>>,
 }
+
+const ZOOM_MIN: f64 = 0.5;
+const ZOOM_MAX: f64 = 3.0;
+const ZOOM_STEP: f64 = 0.1;
 
 impl ViewerWindow {
     pub fn open(app: &adw::Application, path: &Path) -> ViewerWindow {
@@ -74,8 +81,17 @@ impl ViewerWindow {
             gtk::MenuButton::builder().icon_name("view-list-symbolic").tooltip_text("Outline (Ctrl+Shift+O)").popover(&popover).build();
         header.pack_end(&outline_button);
 
+        let search_entry = gtk::SearchEntry::builder().placeholder_text("Find in page").width_chars(30).build();
+        let search_count = gtk::Label::builder().css_classes(["dim-label"]).build();
+        let search_box = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        search_box.append(&search_entry);
+        search_box.append(&search_count);
+        let search_bar = gtk::SearchBar::builder().child(&search_box).show_close_button(true).build();
+        search_bar.connect_entry(&search_entry);
+
         let toolbar = adw::ToolbarView::new();
         toolbar.add_top_bar(&header);
+        toolbar.add_top_bar(&search_bar);
         toolbar.set_content(Some(&view));
 
         let window = adw::ApplicationWindow::builder().application(app).default_width(980).default_height(900).content(&toolbar).build();
@@ -89,7 +105,8 @@ impl ViewerWindow {
             mermaid_requested: Default::default(),
             watcher: None,
         }));
-        let this = ViewerWindow { window, view, title, outline, outline_button, state };
+        let this = ViewerWindow { window, view, title, outline, outline_button, search_bar, search_entry, search_count, state };
+        this.connect_find();
         this.install_actions(app);
         this.connect_signals();
         this.show_current();
@@ -323,7 +340,93 @@ impl ViewerWindow {
         }
     }
 
+    fn connect_find(&self) {
+        let Some(find) = self.view.find_controller() else { return };
+        let options = (webkit::FindOptions::CASE_INSENSITIVE | webkit::FindOptions::WRAP_AROUND).bits();
+        let f = find.clone();
+        self.search_entry.connect_search_changed(move |entry| {
+            let text = entry.text();
+            if text.is_empty() {
+                f.search_finish();
+            } else {
+                f.search(&text, options, 1000);
+            }
+        });
+        let f = find.clone();
+        self.search_entry.connect_activate(move |_| f.search_next());
+        let f = find.clone();
+        self.search_entry.connect_next_match(move |_| f.search_next());
+        let f = find.clone();
+        self.search_entry.connect_previous_match(move |_| f.search_previous());
+        let f = find.clone();
+        let bar = self.search_bar.clone();
+        self.search_entry.connect_stop_search(move |_| {
+            f.search_finish();
+            bar.set_search_mode(false);
+        });
+        let count = self.search_count.clone();
+        find.connect_found_text(move |_, n| {
+            count.set_label(&match n {
+                1 => "1 match".to_string(),
+                n => format!("{n} matches"),
+            })
+        });
+        let count = self.search_count.clone();
+        find.connect_failed_to_find_text(move |_| count.set_label("No matches"));
+        let f = find.clone();
+        let count = self.search_count.clone();
+        self.search_bar.connect_search_mode_enabled_notify(move |bar| {
+            if !bar.is_search_mode() {
+                f.search_finish();
+                count.set_label("");
+            }
+        });
+    }
+
+    /// Opens the find bar, optionally with `text` searched for.
+    pub fn find(&self, text: Option<&str>) {
+        self.search_bar.set_search_mode(true);
+        if let Some(text) = text {
+            self.search_entry.set_text(text);
+        }
+        self.search_entry.grab_focus();
+    }
+
+    pub fn zoom(&self, change: Option<f64>) {
+        let level = match change {
+            Some(d) => ((self.view.zoom_level() + d) * 10.0).round() / 10.0,
+            None => 1.0,
+        };
+        self.view.set_zoom_level(level.clamp(ZOOM_MIN, ZOOM_MAX));
+    }
+
     fn install_actions(&self, app: &adw::Application) {
+        let simple = |name: &str, f: Box<dyn Fn()>| {
+            let a = gio::SimpleAction::new(name, None);
+            a.connect_activate(move |_, _| f());
+            self.window.add_action(&a);
+        };
+        let this = self.clone();
+        simple("find", Box::new(move || this.find(None)));
+        let this = self.clone();
+        simple("zoom-in", Box::new(move || this.zoom(Some(ZOOM_STEP))));
+        let this = self.clone();
+        simple("zoom-out", Box::new(move || this.zoom(Some(-ZOOM_STEP))));
+        let this = self.clone();
+        simple("zoom-reset", Box::new(move || this.zoom(None)));
+        let this = self.clone();
+        simple(
+            "print",
+            Box::new(move || {
+                webkit::PrintOperation::new(&this.view).run_dialog(Some(&this.window));
+            }),
+        );
+        app.set_accels_for_action("win.find", &["<Control>f"]);
+        app.set_accels_for_action("win.zoom-in", &["<Control>plus", "<Control>equal", "<Control>KP_Add"]);
+        app.set_accels_for_action("win.zoom-out", &["<Control>minus", "<Control>KP_Subtract"]);
+        app.set_accels_for_action("win.zoom-reset", &["<Control>0", "<Control>KP_0"]);
+        app.set_accels_for_action("win.print", &["<Control>p"]);
+
         let back = gio::SimpleAction::new("back", None);
         let this = self.clone();
         back.connect_activate(move |_, _| this.go(true));
