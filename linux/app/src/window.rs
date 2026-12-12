@@ -29,6 +29,10 @@ struct State {
     base_uri: String,
     headings: Vec<Heading>,
     after_load: Option<AfterLoad>,
+    /// Mermaid sources on the current page with no drawing yet.
+    mermaid_pending: Vec<String>,
+    /// Sources this window already asked to draw (failed ones are not asked again).
+    mermaid_requested: std::collections::HashSet<String>,
 }
 
 #[derive(Clone)]
@@ -79,6 +83,8 @@ impl ViewerWindow {
             base_uri: String::new(),
             headings: Vec::new(),
             after_load: None,
+            mermaid_pending: Vec::new(),
+            mermaid_requested: Default::default(),
         }));
         let this = ViewerWindow { window, view, title, outline, outline_button, state };
         this.install_actions(app);
@@ -105,6 +111,9 @@ impl ViewerWindow {
 
     /// Renders the current document again, keeping the scroll position.
     pub fn reload(&self) {
+        if std::env::var_os("MARKY_DEBUG").is_some() {
+            eprintln!("marky: reload {}", self.current_path().display());
+        }
         let this = self.clone();
         self.with_scroll(move |y| {
             this.state.borrow_mut().after_load = Some(AfterLoad::ScrollY(y));
@@ -121,14 +130,14 @@ impl ViewerWindow {
         let theme = if adw::StyleManager::default().is_dark() { Theme::Dark } else { Theme::Light };
         let settings = Settings::load();
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-        let (html, title, headings) = match read_document(&path) {
+        let (html, title, headings, pending) = match read_document(&path) {
             Ok(text) => {
                 let out = shared::render(&text, &settings);
                 let html = resolve_root_relative(&out.html, &path);
                 let title = out.title.clone().unwrap_or_else(|| name.clone());
-                (page(&html, &title, &settings, theme), title, out.headings)
+                (page(&html, &title, &settings, theme), title, out.headings, out.mermaid_pending)
             }
-            Err(message) => (error_page(&message, theme), name.clone(), Vec::new()),
+            Err(message) => (error_page(&message, theme), name.clone(), Vec::new(), Vec::new()),
         };
         self.title.set_title(&title);
         self.title.set_subtitle(if title == name { "" } else { &name });
@@ -139,6 +148,7 @@ impl ViewerWindow {
             let mut s = self.state.borrow_mut();
             s.base_uri = base_uri.clone();
             s.headings = headings;
+            s.mermaid_pending = pending;
         }
         self.update_actions();
         self.view.load_html(&html, Some(&base_uri));
@@ -167,6 +177,24 @@ impl ViewerWindow {
     fn with_scroll(&self, f: impl FnOnce(f64) + 'static) {
         self.view.evaluate_javascript("window.scrollY", Some(WORLD), None, gio::Cancellable::NONE, move |r| {
             f(r.ok().map(|v| v.to_double()).unwrap_or(0.0))
+        });
+    }
+
+    /// Draws the page's Mermaid diagrams that have no drawing yet, then shows them.
+    pub fn draw_pending_mermaid(&self) {
+        let sources: Vec<String> = {
+            let mut s = self.state.borrow_mut();
+            let new: Vec<String> = s.mermaid_pending.iter().filter(|src| !s.mermaid_requested.contains(*src)).cloned().collect();
+            s.mermaid_requested.extend(new.iter().cloned());
+            new
+        };
+        if sources.is_empty() {
+            return;
+        }
+        let this = self.clone();
+        crate::mermaid::draw(&self.view, sources, move |results| {
+            shared::with_renderer(|r| r.store_mermaid(&results));
+            this.reload();
         });
     }
 

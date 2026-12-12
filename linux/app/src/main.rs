@@ -1,3 +1,4 @@
+mod mermaid;
 mod shared;
 mod thumbnail;
 mod window;
@@ -8,6 +9,7 @@ use window::ViewerWindow;
 
 /// Called after every page load (Mermaid hooks in here).
 pub fn after_load(window: &ViewerWindow) {
+    window.draw_pending_mermaid();
     debug_eval(window);
 }
 
