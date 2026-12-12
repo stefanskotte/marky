@@ -8,3 +8,5 @@ license.workspace = true
 jsc = { package = "javascriptcore6", version = "0.4" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+toml = { version = "0.8", default-features = false, features = ["parse"] }
+regex = { version = "1", default-features = false, features = ["std", "unicode-case", "unicode-perl"] }
