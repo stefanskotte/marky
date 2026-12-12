@@ -6,3 +6,4 @@ pub mod paths;
 pub mod render;
 pub mod resources;
 pub mod settings;
+pub mod watch;

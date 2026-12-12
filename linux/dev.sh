@@ -39,6 +39,7 @@ shot() {
 		/target/debug/marky $args & pid=\$!
 		timeout 30 xdotool search --sync --onlyvisible --name . >/dev/null 2>&1 || echo \"no window after 30 s\"
 		sleep \${SHOT_WAIT:-3}
+		if [ -n \"\${SHOT_DURING:-}\" ]; then bash -c \"\$SHOT_DURING\"; sleep \${SHOT_AFTER:-2}; fi
 		import -window root /src/linux/shots/$name.png
 		xdotool search --onlyvisible --name . getwindowname %@ 2>/dev/null | sed \"s/^/window: /\"
 		kill \$pid 2>/dev/null; wait \$pid 2>/dev/null || true'"

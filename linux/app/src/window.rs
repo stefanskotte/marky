@@ -33,6 +33,8 @@ struct State {
     mermaid_pending: Vec<String>,
     /// Sources this window already asked to draw (failed ones are not asked again).
     mermaid_requested: std::collections::HashSet<String>,
+    /// Watches the current document; replaced when the window shows another file.
+    watcher: Option<(PathBuf, marky_core::watch::Watcher)>,
 }
 
 #[derive(Clone)]
@@ -85,6 +87,7 @@ impl ViewerWindow {
             after_load: None,
             mermaid_pending: Vec::new(),
             mermaid_requested: Default::default(),
+            watcher: None,
         }));
         let this = ViewerWindow { window, view, title, outline, outline_button, state };
         this.install_actions(app);
@@ -151,7 +154,33 @@ impl ViewerWindow {
             s.mermaid_pending = pending;
         }
         self.update_actions();
+        self.watch(&path);
         self.view.load_html(&html, Some(&base_uri));
+    }
+
+    /// Reloads on changes to `path` (keeps the existing watcher when it's the same file).
+    fn watch(&self, path: &Path) {
+        if self.state.borrow().watcher.as_ref().map(|(p, _)| p == path).unwrap_or(false) {
+            return;
+        }
+        let (tx, rx) = async_channel::unbounded::<()>();
+        let watcher = marky_core::watch::Watcher::new(path, move || {
+            let _ = tx.send_blocking(());
+        })
+        .map_err(|e| eprintln!("marky: can't watch {}: {e}", path.display()))
+        .ok();
+        self.state.borrow_mut().watcher = watcher.map(|w| (path.to_path_buf(), w));
+        // The window is held weakly so a closed window's watcher loop ends.
+        let weak = self.window.downgrade();
+        let this = self.clone();
+        glib::spawn_future_local(async move {
+            while rx.recv().await.is_ok() {
+                if weak.upgrade().is_none() {
+                    break;
+                }
+                this.reload();
+            }
+        });
     }
 
     fn set_outline(&self, headings: &[Heading]) {

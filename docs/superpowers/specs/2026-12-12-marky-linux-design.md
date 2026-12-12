@@ -18,7 +18,9 @@ Built in two stages:
 
 - **Stage 1 (this design):** viewer + quick view. Ship it, get it solid.
 - **Stage 2 (later, own design):** parity with the Mac app: tabs, Files sidebar, settings, Export for
-  GitHub, and an update notice. Not designed here, but stage 1 must not block it (see Structure).
+  GitHub, and an auto-updater (backlog, user request 2026-12-13: Linux updates itself like Sparkle
+  does on Mac; how depends on the install route — .deb/.rpm repository, AppImage update info, or
+  in-app download of the GitHub release). Not designed here, but stage 1 must not block it (see Structure).
 
 ## Goals (stage 1)
 
