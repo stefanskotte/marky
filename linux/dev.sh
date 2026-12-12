@@ -49,6 +49,11 @@ case "${1:-}" in
 	shot) shift; shot "$@" ;;
 	shots)
 		shot hello -- ;;
+	bwrap-thumb)
+		# Privileged only here: Docker otherwise blocks the namespaces bubblewrap needs.
+		docker run --rm -v "$ROOT":/src -v marky-linux-target:/target -v marky-linux-cargo:/opt/cargo/registry \
+			-e CARGO_TARGET_DIR=/target --privileged -w /src/linux "$IMAGE" bash -c \
+			"cargo build -q -p marky && bash tests/thumbnail-bwrap.sh /target/debug/marky /src/Samples/Welcome.md /src/linux/shots/thumb-bwrap.png 256 && echo 'linux/shots/thumb-bwrap.png'" ;;
 	shell) docker run --rm -it -v "$ROOT":/src -v marky-linux-target:/target -v marky-linux-cargo:/opt/cargo/registry \
 		-e CARGO_TARGET_DIR=/target -w /src/linux "$IMAGE" bash ;;
 	*) sed -n 2,11p "$0"; exit 1 ;;

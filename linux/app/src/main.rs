@@ -4,9 +4,18 @@ use marky_core::render::{decode_text, Renderer};
 use marky_core::settings::Settings;
 use webkit::prelude::*;
 
+mod thumbnail;
+
 // Placeholder until the viewer window (stage 1, task 5): shows the file given on the command line.
 fn main() -> gtk::glib::ExitCode {
-    let path = std::env::args().nth(1).map(std::path::PathBuf::from);
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("--thumbnail") {
+        return match (args.get(2), args.get(3), args.get(4).and_then(|s| s.parse().ok())) {
+            (Some(i), Some(o), Some(size)) => thumbnail::run(i.as_ref(), o.as_ref(), size),
+            _ => gtk::glib::ExitCode::FAILURE,
+        };
+    }
+    let path = args.get(1).map(std::path::PathBuf::from);
     let app = adw::Application::builder().application_id("dk.enhance_it.Marky").build();
     app.connect_activate(move |app| {
         let view = webkit::WebView::new();
