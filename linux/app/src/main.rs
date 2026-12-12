@@ -54,6 +54,25 @@ fn main() -> glib::ExitCode {
             return glib::ExitCode::SUCCESS;
         }
         Ok(Command::Thumbnail { input, output, size }) => return thumbnail::run(&input, &output, size),
+        Ok(Command::InstallIntegration) => {
+            let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
+            return match marky_core::integration::install_nautilus(&home) {
+                Ok(()) => {
+                    let _ = marky_core::settings::Settings::remember_asked_integration(&marky_core::settings::Settings::path());
+                    println!(
+                        "Added \"{}\" to Files (Nautilus): right-click a Markdown file → Scripts, or press {}.\n\
+                         Restart Files (nautilus -q) if it was open.",
+                        marky_core::integration::SCRIPT_NAME,
+                        marky_core::integration::ACCEL
+                    );
+                    glib::ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("marky: couldn't add Quick view to Files: {e}");
+                    glib::ExitCode::FAILURE
+                }
+            };
+        }
         Ok(_) => {}
     }
 
@@ -62,6 +81,7 @@ fn main() -> glib::ExitCode {
         .application_id("dk.enhance_it.Marky")
         .flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE)
         .build();
+    app.connect_startup(|_| gtk::Window::set_default_icon_name("dk.enhance_it.Marky"));
     app.connect_command_line(|app, cmdline| {
         mark("command line");
         let args: Vec<String> = cmdline.arguments().iter().map(|a| a.to_string_lossy().into_owned()).collect();
@@ -70,8 +90,12 @@ fn main() -> glib::ExitCode {
         match cli::parse(&args) {
             Ok(Command::Open(files)) if files.is_empty() => choose_file(app),
             Ok(Command::Open(files)) => {
+                let mut last = None;
                 for f in files {
-                    ViewerWindow::open(app, &resolve(&f), Mode::Full);
+                    last = Some(ViewerWindow::open(app, &resolve(&f), Mode::Full));
+                }
+                if let Some(w) = last {
+                    offer_integration(&w.window);
                 }
             }
             Ok(Command::Quick(f)) => {
@@ -92,6 +116,38 @@ fn main() -> glib::ExitCode {
     app.add_action(&open);
     app.set_accels_for_action("app.open", &["<Control>o"]);
     app.run()
+}
+
+/// Once per user, when Files (Nautilus) is installed: offers to add "Quick view (Marky)" to it.
+fn offer_integration(parent: &adw::ApplicationWindow) {
+    use marky_core::integration::{install_nautilus, nautilus_installed_for, ACCEL};
+    use marky_core::settings::Settings;
+    let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
+    if Settings::load().asked_integration || nautilus_installed_for(&home) || glib::find_program_in_path("nautilus").is_none() {
+        return;
+    }
+    let key = ACCEL.replace("<Control>", "Ctrl+").replace("space", "Space");
+    let dialog = adw::MessageDialog::builder()
+        .transient_for(parent)
+        .modal(true)
+        .heading("Add Quick View to Files?")
+        .body(format!(
+            "Marky can add “Quick view” for Markdown files to Files: select a file and press {key}, \
+             or right-click it and choose Scripts → Quick view (Marky)."
+        ))
+        .build();
+    dialog.add_responses(&[("later", "Not Now"), ("add", "Add")]);
+    dialog.set_response_appearance("add", adw::ResponseAppearance::Suggested);
+    dialog.set_default_response(Some("add"));
+    dialog.connect_response(None, move |_, response| {
+        if response == "add" {
+            if let Err(e) = install_nautilus(&home) {
+                eprintln!("marky: couldn't add Quick view to Files: {e}");
+            }
+        }
+        let _ = Settings::remember_asked_integration(&Settings::path());
+    });
+    dialog.present();
 }
 
 /// Asks for a Markdown file and opens it.

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Service
+ServiceTypes=KonqPopupMenu/Plugin
+MimeType=text/markdown;text/x-markdown;
+Actions=marky_quick_view;
+X-KDE-Priority=TopLevel
+
+[Desktop Action marky_quick_view]
+Name=Quick view
+Icon=dk.enhance_it.Marky
+Exec=marky --quick %f

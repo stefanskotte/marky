@@ -1,0 +1,18 @@
+[Desktop Entry]
+Type=Application
+Name=Marky
+GenericName=Markdown Viewer
+Comment=A small, fast Markdown viewer
+Exec=marky %F
+Icon=dk.enhance_it.Marky
+Terminal=false
+Categories=Office;Viewer;Utility;
+MimeType=text/markdown;text/x-markdown;
+Keywords=markdown;md;readme;viewer;
+StartupNotify=true
+DBusActivatable=false
+Actions=QuickView;
+
+[Desktop Action QuickView]
+Name=Quick View
+Exec=marky --quick %f

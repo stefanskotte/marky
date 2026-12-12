@@ -46,6 +46,19 @@ impl Settings {
         std::fs::read_to_string(path).ok().and_then(|s| toml::from_str(&s).ok()).unwrap_or_default()
     }
 
+    /// Records that the viewer asked about adding Quick view to Files, keeping the file's other
+    /// lines (and comments) as they are.
+    pub fn remember_asked_integration(path: &Path) -> std::io::Result<()> {
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        let text = std::fs::read_to_string(path).unwrap_or_default();
+        let mut lines: Vec<String> =
+            text.lines().filter(|l| !l.trim_start().starts_with("asked_integration")).map(String::from).collect();
+        lines.push("asked_integration = true".into());
+        std::fs::write(path, lines.join("\n") + "\n")
+    }
+
     pub fn render_options(&self) -> RenderOptions {
         RenderOptions { highlight: self.highlight, typographer: self.typographer }
     }
