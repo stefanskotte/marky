@@ -167,19 +167,34 @@
   // diagram becomes a self-contained SVG image: WaveDrom's own <style> can't reach the page, and
   // the page still runs no script. A block WaveDrom can't read stays code, with the reason.
   var waveIndex = 0;
+
+  // A wavedrom fence to draw: not one that sits in a "Show code" section, as Export for GitHub
+  // writes under each image (that one is the diagram's source and stays code).
+  function isWaveDrom(toks, i) {
+    var lang = (toks[i].info || "").trim().split(/\s+/)[0].toLowerCase();
+    if (lang !== "wavedrom") return false;
+    var prev = toks[i - 1];
+    return !(prev && prev.type === "html_block" && /<summary>\s*Show code\s*<\/summary>\s*$/i.test(prev.content));
+  }
+
   function waveDromPlugin(md) {
     var fence = md.renderer.rules.fence;
     md.renderer.rules.fence = function (toks, i, options, env, self) {
-      var lang = (toks[i].info || "").trim().split(/\s+/)[0].toLowerCase();
-      if (lang !== "wavedrom" || !g.markyWaveDrom) return fence(toks, i, options, env, self);
+      if (!isWaveDrom(toks, i) || !g.markyWaveDrom) return fence(toks, i, options, env, self);
       try {
         var svg = g.markyWaveDrom(toks[i].content, waveIndex++);
         // Transparent instead of white, so the page shows through (and dark mode can invert it).
         svg = svg.replace(/style="stroke:none;fill:white"/g, 'style="stroke:none;fill:none"');
         var w = /<svg[^>]*\swidth="([\d.]+)"/.exec(svg), h = /<svg[^>]*\sheight="([\d.]+)"/.exec(svg);
+        // The source under the diagram, folded away, highlighted as the JavaScript object it is.
+        var info = toks[i].info;
+        toks[i].info = "js";
+        var code = fence(toks, i, options, env, self);
+        toks[i].info = info;
         return '<div class="wavedrom"><img alt="WaveDrom diagram"' +
           (w ? ' width="' + w[1] + '"' : "") + (h ? ' height="' + h[1] + '"' : "") +
-          ' src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '"></div>\n';
+          ' src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '"></div>\n' +
+          '<details class="wavedrom-code"><summary>Show code</summary>\n' + code + "</details>\n";
       } catch (e) {
         return '<div class="wavedrom-error">WaveDrom: ' + escapeHtml(e && e.message || e) + "</div>\n" +
           fence(toks, i, options, env, self);
@@ -246,9 +261,9 @@
     var offset = (src.slice(0, src.length - fm.body.length).match(/\n/g) || []).length;
     var md = makeMd({ highlight: false, typographer: false });
     var out = [];
-    md.parse(fm.body, {}).forEach(function (t) {
-      if (t.type !== "fence" || !t.map) return;
-      if ((t.info || "").trim().split(/\s+/)[0].toLowerCase() !== "wavedrom") return;
+    var toks = md.parse(fm.body, {});
+    toks.forEach(function (t, i) {
+      if (t.type !== "fence" || !t.map || !isWaveDrom(toks, i)) return;
       var block = { start: t.map[0] + offset, end: t.map[1] + offset };
       try {
         if (!g.markyWaveDrom) throw new Error("WaveDrom is not loaded");

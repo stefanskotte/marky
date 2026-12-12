@@ -1,7 +1,8 @@
 import Foundation
 
-/// "Export for GitHub": GitHub shows ```wavedrom blocks as code, so the exported copy has each one
-/// replaced by an SVG image saved in a `wavedrom` folder next to it. Everything else is unchanged.
+/// "Export for GitHub": GitHub shows ```wavedrom blocks as code, so in the exported copy each one
+/// becomes an SVG image (saved in a `wavedrom` folder next to it) with the block itself folded away
+/// under "Show code". Everything else is unchanged.
 enum GitHubExport {
     struct Result {
         var markdown: String
@@ -32,7 +33,13 @@ enum GitHubExport {
             // Keep a list item's indentation or a quote's "> " in front of the image.
             let prefixChars: Set<Character> = [" ", "\t", ">"]
             let prefix = String(lines[block.start].prefix(while: { prefixChars.contains($0) }))
-            lines.replaceSubrange(block.start..<block.end, with: [prefix + "![WaveDrom diagram \(number)](\(path))"])
+            // The image, then the block itself folded away under "Show code" (GitHub shows <details>;
+            // Marky leaves a block there as code, so the file still opens as before).
+            let blank = prefix.trimmingCharacters(in: .whitespaces)
+            let replacement = [prefix + "![WaveDrom diagram \(number)](\(path))", blank,
+                               prefix + "<details>", prefix + "<summary>Show code</summary>", blank]
+                + lines[block.start..<block.end] + [blank, prefix + "</details>"]
+            lines.replaceSubrange(block.start..<block.end, with: replacement)
             images.append((name, svg))
         }
         return Result(markdown: lines.joined(separator: "\n"), images: images.reversed(), failed: failed.reversed())

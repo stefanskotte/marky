@@ -1,7 +1,8 @@
 # WaveDrom test page
 
 Diagrams written in ` ```wavedrom ` blocks. Marky draws them; GitHub shows them as code unless you use
-**File → Export for GitHub…**, which turns each one into an SVG image.
+**File → Export for GitHub…**, which turns each one into an SVG image. In both, the source is folded
+away under **Show code**.
 
 ## Timing: a simple handshake
 

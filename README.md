@@ -31,10 +31,11 @@ default app for `.md` files (also in Settings).
   [github-markdown-css](https://github.com/sindresorhus/github-markdown-css)); both light and dark
 - `:emoji:` shortcodes as on GitHub (`:rocket:` → 🚀)
 - [WaveDrom](https://wavedrom.com) diagrams in ` ```wavedrom ` blocks: timing diagrams, register bit fields
-  and logic circuits, in light and dark (GitHub itself shows these blocks as code). A block WaveDrom can't
-  read stays code, with the reason above it. **Export for GitHub…** (File menu) writes a copy of the file
-  with each diagram saved as an SVG in a `wavedrom` folder next to it and linked as an image, so GitHub
-  shows the diagrams too
+  and logic circuits, in light and dark (GitHub itself shows these blocks as code), with the source folded
+  away under **Show code**. A block WaveDrom can't read stays code, with the reason above it.
+  **Export for GitHub…** (File menu) writes a copy of the file in which each diagram is an SVG image (saved
+  in a `wavedrom` folder next to it) with its source under a collapsed **Show code**, so GitHub shows the
+  diagrams too
 - **Quick Look**: press Space on a `.md` file in Finder. It uses the app's appearance, font, size, width and
   highlighting settings
 - Reloads automatically when the file changes on disk, keeping your scroll position (works with editors
