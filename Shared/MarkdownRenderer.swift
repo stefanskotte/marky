@@ -78,6 +78,33 @@ final class MarkdownRenderer {
         return output
     }
 
+    struct WaveDromBlock: Decodable {
+        /// Source lines of the fenced block, 0-based, end exclusive.
+        let start: Int
+        let end: Int
+        let svg: String?
+        let error: String?
+    }
+
+    /// The ```wavedrom blocks of a document, drawn as standalone SVG files (for Export for GitHub).
+    func waveDromBlocks(_ markdown: String) -> [WaveDromBlock] {
+        loadWaveDromIfNeeded(for: markdown)
+        guard let fn = context.objectForKeyedSubscript("markyWaveDromBlocks"), !fn.isUndefined,
+              let json = fn.call(withArguments: [markdown])?.toString(),
+              let blocks = try? JSONDecoder().decode([WaveDromBlock].self, from: Data(json.utf8)) else { return [] }
+        return blocks
+    }
+
+    static func waveDromBlocksShared(_ markdown: String) -> [WaveDromBlock] {
+        sharedLock.lock()
+        defer { sharedLock.unlock() }
+        if !sharedMade {
+            sharedInstance = MarkdownRenderer()
+            sharedMade = true
+        }
+        return sharedInstance?.waveDromBlocks(markdown) ?? []
+    }
+
     // MARK: - Shared instance
 
     private static let sharedLock = NSLock()

@@ -32,7 +32,9 @@ default app for `.md` files (also in Settings).
 - `:emoji:` shortcodes as on GitHub (`:rocket:` → 🚀)
 - [WaveDrom](https://wavedrom.com) diagrams in ` ```wavedrom ` blocks: timing diagrams, register bit fields
   and logic circuits, in light and dark (GitHub itself shows these blocks as code). A block WaveDrom can't
-  read stays code, with the reason above it
+  read stays code, with the reason above it. **Export for GitHub…** (File menu) writes a copy of the file
+  with each diagram saved as an SVG in a `wavedrom` folder next to it and linked as an image, so GitHub
+  shows the diagrams too
 - **Quick Look**: press Space on a `.md` file in Finder. It uses the app's appearance, font, size, width and
   highlighting settings
 - Reloads automatically when the file changes on disk, keeping your scroll position (works with editors
@@ -50,7 +52,7 @@ default app for `.md` files (also in Settings).
 - Links: web links open in your browser, links to other `.md` files open in Marky, `#anchors` scroll the page
 - Relative images next to the file are shown. Paths starting with `/` (`<img src="/Images/board.jpg">`) are read
   from the repository root, as on GitHub
-- Print (⌘P), Export as PDF (⌥⌘P, paginated with the print style), Export as HTML (⇧⌘E), Reveal in Finder (⇧⌘R), Open in Text Editor (⌥⌘O),
+- Print (⌘P), Export as PDF (⌥⌘P, paginated with the print style), Export as HTML (⇧⌘E), Export for GitHub, Reveal in Finder (⇧⌘R), Open in Text Editor (⌥⌘O),
   Copy File Path (⌥⌘C), Reload (⌘R)
 - Settings (⌘,): appearance (Auto / Light / Dark), style (Marky / GitHub), font (System / Serif / Rounded / Monospaced), font size,
   line width, syntax highlighting, smart quotes, auto-reload, open files as tabs, show the sidebar in new

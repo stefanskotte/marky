@@ -112,6 +112,7 @@ struct MarkyCommands: Commands {
         CommandGroup(after: .saveItem) {
             item(.exportHTML, "Export as HTML…", enabled: model != nil) { model?.exportHTML() }
             item(.exportPDF, "Export as PDF…", enabled: model != nil) { model?.exportPDF() }
+            item(.exportGitHub, "Export for GitHub…", enabled: model != nil) { model?.exportForGitHub() }
             Divider()
             item(.revealInFinder, enabled: model != nil) { model?.revealInFinder() }
             item(.openInEditor, enabled: model != nil) { model?.openInEditor() }

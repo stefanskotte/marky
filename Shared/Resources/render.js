@@ -237,6 +237,32 @@
     return md;
   }
 
+  // For "Export for GitHub": every ```wavedrom block with its source lines (0-based, end exclusive,
+  // counted in the whole file) and its SVG, or the reason it can't be drawn. The SVG gets a white
+  // background so it stays readable in GitHub's dark mode.
+  g.markyWaveDromBlocks = function (src) {
+    src = String(src).replace(/^﻿/, "");
+    var fm = splitFrontMatter(src);
+    var offset = (src.slice(0, src.length - fm.body.length).match(/\n/g) || []).length;
+    var md = makeMd({ highlight: false, typographer: false });
+    var out = [];
+    md.parse(fm.body, {}).forEach(function (t) {
+      if (t.type !== "fence" || !t.map) return;
+      if ((t.info || "").trim().split(/\s+/)[0].toLowerCase() !== "wavedrom") return;
+      var block = { start: t.map[0] + offset, end: t.map[1] + offset };
+      try {
+        if (!g.markyWaveDrom) throw new Error("WaveDrom is not loaded");
+        // Register and logic diagrams have no background of their own: give every image one.
+        block.svg = g.markyWaveDrom(t.content, waveIndex++)
+          .replace(/(<svg[^>]*>)/, '$1<rect width="100%" height="100%" fill="#fff"/>');
+      } catch (e) {
+        block.error = String(e && e.message || e);
+      }
+      out.push(block);
+    });
+    return JSON.stringify(out);
+  };
+
   g.markyRender = function (src, opts) {
     opts = opts || {};
     var md = makeMd({ highlight: opts.highlight !== false, typographer: opts.typographer !== false });

@@ -70,7 +70,7 @@ struct Shortcut: Codable, Equatable, Hashable {
 }
 
 enum ShortcutAction: String, CaseIterable, Identifiable {
-    case newTab, newWindow, open, exportHTML, exportPDF, revealInFinder, openInEditor, copyPath, print
+    case newTab, newWindow, open, exportHTML, exportPDF, exportGitHub, revealInFinder, openInEditor, copyPath, print
     case find, findNext, findPrevious, useSelectionForFind
     case toggleSidebar, showFiles, showOutline, actualSize, zoomIn, zoomOut, reload
     case back, forward, previousTab, nextTab
@@ -85,6 +85,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         case .open: "Open"
         case .exportHTML: "Export as HTML"
         case .exportPDF: "Export as PDF"
+        case .exportGitHub: "Export for GitHub"
         case .revealInFinder: "Reveal in Finder"
         case .openInEditor: "Open in Text Editor"
         case .copyPath: "Copy File Path"
@@ -111,7 +112,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
 
     var section: String {
         switch self {
-        case .newTab, .newWindow, .open, .exportHTML, .exportPDF, .revealInFinder, .openInEditor, .copyPath, .print: "File"
+        case .newTab, .newWindow, .open, .exportHTML, .exportPDF, .exportGitHub, .revealInFinder, .openInEditor, .copyPath, .print: "File"
         case .find, .findNext, .findPrevious, .useSelectionForFind: "Find"
         case .toggleSidebar, .showFiles, .showOutline, .actualSize, .zoomIn, .zoomOut, .reload: "View"
         default: "Go"
@@ -140,6 +141,7 @@ enum ShortcutAction: String, CaseIterable, Identifiable {
         case .open: .cmd("o")
         case .exportHTML: .cmd("e", shift: true)
         case .exportPDF: .cmd("p", option: true)
+        case .exportGitHub: nil
         case .revealInFinder: .cmd("r", shift: true)
         case .openInEditor: .cmd("o", option: true)
         case .copyPath: .cmd("c", option: true)

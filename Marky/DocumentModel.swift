@@ -424,6 +424,41 @@ final class DocumentModel: ObservableObject {
         else { handler(panel.runModal()) }
     }
 
+    /// A copy of the Markdown for GitHub, which shows ```wavedrom blocks as code: each diagram is
+    /// saved as an SVG in a `wavedrom` folder next to the copy, and the block becomes an image link.
+    func exportForGitHub() {
+        let panel = NSSavePanel()
+        panel.allowedContentTypes = [UTType(filenameExtension: "md") ?? .plainText]
+        panel.nameFieldStringValue = fileURL.deletingPathExtension().lastPathComponent + "-github.md"
+        panel.directoryURL = fileURL.deletingLastPathComponent()
+        panel.message = "WaveDrom diagrams are saved as SVG files in a \"wavedrom\" folder next to the exported file."
+        let markdown = text
+        let source = fileURL.standardizedFileURL
+        let handler: (NSApplication.ModalResponse) -> Void = { response in
+            guard response == .OK, let url = panel.url else { return }
+            guard url.standardizedFileURL != source else {
+                let alert = NSAlert()
+                alert.messageText = "Choose another name or folder"
+                alert.informativeText = "Exporting over the file itself would replace its WaveDrom blocks with images."
+                alert.runModal()
+                return
+            }
+            do {
+                let result = try GitHubExport.write(markdown, to: url)
+                if !result.failed.isEmpty {
+                    let alert = NSAlert()
+                    alert.messageText = "Some WaveDrom blocks were left as code"
+                    alert.informativeText = result.failed.joined(separator: "\n")
+                    alert.runModal()
+                }
+            } catch {
+                NSAlert(error: error).runModal()
+            }
+        }
+        if let window = webView?.window { panel.beginSheetModal(for: window, completionHandler: handler) }
+        else { handler(panel.runModal()) }
+    }
+
     func revealInFinder(_ url: URL? = nil) {
         NSWorkspace.shared.activateFileViewerSelecting([url ?? fileURL])
     }
