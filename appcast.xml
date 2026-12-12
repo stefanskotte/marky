@@ -7,6 +7,23 @@
     <language>en</language>
     <!-- releases: newest first, added by scripts/publish-release.sh -->
     <item>
+      <title>Marky 1.5.0</title>
+      <pubDate>Sat, 12 Dec 2026 19:02:10 GMT</pubDate>
+      <sparkle:version>1.5.0</sparkle:version>
+      <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/stefanskotte/marky/releases/tag/v1.5.0</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h2 dir="auto">Mermaid diagrams</h2>
+<ul dir="auto">
+<li><code class="notranslate">```mermaid</code> blocks are now drawn as diagrams: flowcharts, sequence, class and state diagrams, Gantt and pie charts, ER diagrams, mind maps and the other Mermaid types. They follow light and dark mode, and each has a <strong>Show code</strong> toggle that reveals its source.</li>
+<li>Mermaid is loaded only when a document has a diagram, so other documents open as fast as before. The first diagram in a session takes about a second; after that they appear straight away.</li>
+<li>A block Mermaid can't read stays code, with Mermaid's error above it.</li>
+<li>GitHub draws Mermaid blocks itself, so they need no export. Quick Look shows them as code.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/stefanskotte/marky/releases/download/v1.5.0/Marky-1.5.0.dmg" length="4779358" type="application/x-apple-diskimage"
+                 sparkle:edSignature="0a/jwUQgL5JVi9nUlD38zs2p7K3Y6em4EZYZCMC1I3WuoXB3s09W1ApAMPYoYRBhXTlvDzRFaMvBdRqi9LLDAw=="/>
+    </item>
+    <item>
       <title>Marky 1.4.1</title>
       <pubDate>Sat, 12 Dec 2026 16:26:12 GMT</pubDate>
       <sparkle:version>1.4.1</sparkle:version>
