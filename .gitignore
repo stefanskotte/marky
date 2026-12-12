@@ -4,3 +4,5 @@ DerivedData/
 *.xcworkspace/xcuserdata/
 .DS_Store
 *.xcuserstate
+.superpowers/
+.claude/
