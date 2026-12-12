@@ -1,6 +1,7 @@
 //! GitHub reads an image or link path that starts with "/" from the repository root, not the disk
 //! root. Such paths are rewritten to the project's folder when that is where the file is; a path
 //! that exists as written is left alone. Port of `Shared/RootRelativePaths.swift`.
+use crate::links::percent_decode;
 use regex::Regex;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
@@ -53,24 +54,6 @@ pub fn roots(document: &Path) -> Vec<PathBuf> {
         }
     }
     chain
-}
-
-fn percent_decode(s: &str) -> String {
-    let bytes = s.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        if bytes[i] == b'%' && i + 2 < bytes.len() {
-            if let Some(b) = std::str::from_utf8(&bytes[i + 1..i + 3]).ok().and_then(|h| u8::from_str_radix(h, 16).ok()) {
-                out.push(b);
-                i += 3;
-                continue;
-            }
-        }
-        out.push(bytes[i]);
-        i += 1;
-    }
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 fn percent_encode_path(s: &str) -> String {

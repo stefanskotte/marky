@@ -16,8 +16,9 @@ cd "$ROOT"
 
 docker image inspect "$IMAGE" >/dev/null 2>&1 || docker build -t "$IMAGE" linux
 
+DOCKER_ENV=()
 run() {
-	docker run --rm -i -v "$ROOT":/src -v marky-linux-target:/target -v marky-linux-cargo:/opt/cargo/registry \
+	docker run --rm -i ${DOCKER_ENV[@]+"${DOCKER_ENV[@]}"} -v "$ROOT":/src -v marky-linux-target:/target -v marky-linux-cargo:/opt/cargo/registry \
 		-e CARGO_TARGET_DIR=/target -e RUST_BACKTRACE=1 -w /src/linux "$IMAGE" bash -c "$1"
 }
 
@@ -28,17 +29,18 @@ export WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1;'
 
 shot() {
 	local name="$1"; shift
-	local envs=()
-	while [ $# -gt 0 ] && [ "$1" != -- ]; do envs+=("$1"); shift; done
+	DOCKER_ENV=()
+	while [ $# -gt 0 ] && [ "$1" != -- ]; do DOCKER_ENV+=(-e "$1"); shift; done
 	[ "${1:-}" = -- ] && shift
 	local args
 	args=$(printf '%q ' "$@")
 	mkdir -p "$ROOT/linux/shots"
 	run "$XSESSION cargo build -q -p marky && dbus-run-session -- bash -c '
-		env ${envs[*]:-} /target/debug/marky $args & pid=\$!
+		/target/debug/marky $args & pid=\$!
 		timeout 30 xdotool search --sync --onlyvisible --name . >/dev/null 2>&1 || echo \"no window after 30 s\"
 		sleep \${SHOT_WAIT:-3}
 		import -window root /src/linux/shots/$name.png
+		xdotool search --onlyvisible --name . getwindowname %@ 2>/dev/null | sed \"s/^/window: /\"
 		kill \$pid 2>/dev/null; wait \$pid 2>/dev/null || true'"
 	echo "linux/shots/$name.png"
 }

@@ -481,6 +481,7 @@ dependencies = [
  "pango",
  "pangocairo",
  "regex",
+ "serde_json",
  "webkit6",
 ]
 
