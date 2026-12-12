@@ -23,8 +23,14 @@ final class MermaidRenderer: NSObject, WKNavigationDelegate {
     /// Seconds without a diagram before the hidden web view (and its ~6 MB of script) is dropped.
     private static let idleTimeout: UInt64 = 120
 
+    /// The app's copy; the Quick Look extension reads it from the app it is inside
+    /// (Marky.app/Contents/PlugIns/MarkyQuickLook.appex), so the bundle holds it once.
     private static let mermaidSource: String? = {
-        guard let url = Bundle.main.url(forResource: "mermaid.min", withExtension: "js") else { return nil }
+        let containingApp = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("Resources/mermaid.min.js")
+        guard let url = Bundle.main.url(forResource: "mermaid.min", withExtension: "js")
+                ?? (FileManager.default.isReadableFile(atPath: containingApp.path) ? containingApp : nil)
+        else { return nil }
         return try? String(contentsOf: url, encoding: .utf8)
     }()
 
@@ -51,6 +57,17 @@ final class MermaidRenderer: NSObject, WKNavigationDelegate {
         }
         MarkdownRenderer.storeMermaid(results)
         scheduleIdleTeardown()
+    }
+
+    /// `draw`, but stops waiting after `seconds` (the diagrams then stay as code; the drawing goes
+    /// on and is kept for next time). For Quick Look, which must answer in time.
+    nonisolated func draw(_ sources: [String], within seconds: Double) async {
+        let once = ResumeOnce()
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            once.set(continuation)
+            Task { @MainActor in await self.draw(sources); once.resume() }
+            Task { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)); once.resume() }
+        }
     }
 
     private func drawOne(_ source: String) async -> [String: String] {
@@ -150,6 +167,8 @@ final class MermaidRenderer: NSObject, WKNavigationDelegate {
     }
 
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        pageLoaded?.resume()
+        pageLoaded = nil
         self.webView = nil
         loading = nil
     }
@@ -163,5 +182,20 @@ final class MermaidRenderer: NSObject, WKNavigationDelegate {
             self.webView = nil
             self.loading = nil
         }
+    }
+}
+
+/// Resumes a continuation at most once, whichever of two tasks gets there first.
+private final class ResumeOnce: @unchecked Sendable {
+    private let lock = NSLock()
+    private var continuation: CheckedContinuation<Void, Never>?
+
+    func set(_ continuation: CheckedContinuation<Void, Never>) {
+        lock.lock(); self.continuation = continuation; lock.unlock()
+    }
+
+    func resume() {
+        lock.lock(); let c = continuation; continuation = nil; lock.unlock()
+        c?.resume()
     }
 }

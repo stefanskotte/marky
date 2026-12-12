@@ -11,6 +11,7 @@
 		0032913E953527E760EC1D0C /* MarkdownRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47BBC8C9DBE3AE29E04ABFE0 /* MarkdownRenderer.swift */; };
 		0A663692BC0E02BBB0D32F7D /* DocumentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13D81DE90B9AE155EA54DA16 /* DocumentView.swift */; };
 		12872FF0E86A7CFCC636FA23 /* FileWatcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB11ABC178C41A1C42CAC182 /* FileWatcher.swift */; };
+		13E9DF0CF71C6C858D219F3C /* MermaidRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6452B635212842799DC9F5 /* MermaidRenderer.swift */; };
 		192F4E3D4EC9B97CE7BAC149 /* Settings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 34EBCB78AF36532529DF07F0 /* Settings.swift */; };
 		1EC0A4C12283D09F4D66222F /* Updater.swift in Sources */ = {isa = PBXBuildFile; fileRef = C1102CAF34805650F57E91A0 /* Updater.swift */; };
 		2102D52D892559B75DB2EE1A /* markdown.css in Resources */ = {isa = PBXBuildFile; fileRef = 3CD109F77DC48CB7D9F8020B /* markdown.css */; };
@@ -23,7 +24,7 @@
 		4BB61CE7F874F40FE5CD6332 /* THIRD-PARTY-LICENSES.txt in Resources */ = {isa = PBXBuildFile; fileRef = 8ED905A75FE11C268DE7675F /* THIRD-PARTY-LICENSES.txt */; };
 		4E2F7B67A9F513D88FCAC662 /* bridge.js in Resources */ = {isa = PBXBuildFile; fileRef = 707C4AF31B095D33CC2CAB37 /* bridge.js */; };
 		5E47C388A70C43CC625A380B /* MarkyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E591CD62A0E06A43CC48EA9F /* MarkyApp.swift */; };
-		72C8AE76429B062991033FBA /* MermaidRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 877F230E9236719826CDDB77 /* MermaidRenderer.swift */; };
+		6DB3D96C59B89FF15DB6BC36 /* MermaidRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6452B635212842799DC9F5 /* MermaidRenderer.swift */; };
 		751F6D967A06F02A131ABF5F /* DocumentModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4325992E10503892A87DDFD /* DocumentModel.swift */; };
 		75E1BD6A076E8BE7A2EC98D3 /* RootRelativePaths.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1988B06FB00B3AB6CB1F0B58 /* RootRelativePaths.swift */; };
 		7CA2929575D58EC4440F8F29 /* markdown-it-footnote.min.js in Resources */ = {isa = PBXBuildFile; fileRef = 7212ED8840EC1C5176DF29B1 /* markdown-it-footnote.min.js */; };
@@ -86,6 +87,7 @@
 		1BD03BC1B5CD230990CDFBEA /* THIRD-PARTY-LICENSES-MERMAID.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "THIRD-PARTY-LICENSES-MERMAID.txt"; sourceTree = "<group>"; };
 		1C6FC6AF0A9A051654628B63 /* QuickLook.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = QuickLook.entitlements; sourceTree = "<group>"; };
 		28F1ED4175A8BA3197DF3138 /* PreviewProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PreviewProvider.swift; sourceTree = "<group>"; };
+		2C6452B635212842799DC9F5 /* MermaidRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MermaidRenderer.swift; sourceTree = "<group>"; };
 		2E429D221244F15C7C00963F /* highlight.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = highlight.min.js; sourceTree = "<group>"; };
 		2FABE8642608513BA2DB1B17 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		3499DF92A84531CFF132336D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -101,7 +103,6 @@
 		7212ED8840EC1C5176DF29B1 /* markdown-it-footnote.min.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = "markdown-it-footnote.min.js"; sourceTree = "<group>"; };
 		72583DEB1F9A4EC0EE6957F8 /* MarkyQuickLook.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MarkyQuickLook.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		82B38D6D99DA1A1117998E4A /* Shortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shortcuts.swift; sourceTree = "<group>"; };
-		877F230E9236719826CDDB77 /* MermaidRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MermaidRenderer.swift; sourceTree = "<group>"; };
 		8ED905A75FE11C268DE7675F /* THIRD-PARTY-LICENSES.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "THIRD-PARTY-LICENSES.txt"; sourceTree = "<group>"; };
 		9B4E659790C8CC4807541C2F /* Marky.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Marky.entitlements; sourceTree = "<group>"; };
 		A44192DD694582DF15775C5A /* FolderTree.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderTree.swift; sourceTree = "<group>"; };
@@ -145,7 +146,6 @@
 				04CEA98BBC135BF030A18611 /* Marky-Release.entitlements */,
 				9B4E659790C8CC4807541C2F /* Marky.entitlements */,
 				E591CD62A0E06A43CC48EA9F /* MarkyApp.swift */,
-				877F230E9236719826CDDB77 /* MermaidRenderer.swift */,
 				34EBCB78AF36532529DF07F0 /* Settings.swift */,
 				82B38D6D99DA1A1117998E4A /* Shortcuts.swift */,
 				C1102CAF34805650F57E91A0 /* Updater.swift */,
@@ -189,6 +189,7 @@
 			isa = PBXGroup;
 			children = (
 				47BBC8C9DBE3AE29E04ABFE0 /* MarkdownRenderer.swift */,
+				2C6452B635212842799DC9F5 /* MermaidRenderer.swift */,
 				1988B06FB00B3AB6CB1F0B58 /* RootRelativePaths.swift */,
 				5FF7F661B476EBBFB81273CB /* SharedSettings.swift */,
 				C26A15EB2E6E296DABB09D4B /* Resources */,
@@ -360,7 +361,7 @@
 				7F8CA0361EBE3D9DADB43BF0 /* MarkdownRenderer.swift in Sources */,
 				8051336D640C8515F503D06A /* MarkdownWebView.swift in Sources */,
 				5E47C388A70C43CC625A380B /* MarkyApp.swift in Sources */,
-				72C8AE76429B062991033FBA /* MermaidRenderer.swift in Sources */,
+				6DB3D96C59B89FF15DB6BC36 /* MermaidRenderer.swift in Sources */,
 				75E1BD6A076E8BE7A2EC98D3 /* RootRelativePaths.swift in Sources */,
 				192F4E3D4EC9B97CE7BAC149 /* Settings.swift in Sources */,
 				DB5DCFE671D75DD0DF3D6163 /* SharedSettings.swift in Sources */,
@@ -375,6 +376,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				0032913E953527E760EC1D0C /* MarkdownRenderer.swift in Sources */,
+				13E9DF0CF71C6C858D219F3C /* MermaidRenderer.swift in Sources */,
 				8FD624D519F76EBD88003445 /* PreviewProvider.swift in Sources */,
 				9D1E64E96C64ECB52E48790E /* RootRelativePaths.swift in Sources */,
 				D4D4B94D43D65E444E7945FE /* SharedSettings.swift in Sources */,
