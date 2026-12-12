@@ -7,6 +7,22 @@
     <language>en</language>
     <!-- releases: newest first, added by scripts/publish-release.sh -->
     <item>
+      <title>Marky 1.4.1</title>
+      <pubDate>Sat, 12 Dec 2026 16:26:12 GMT</pubDate>
+      <sparkle:version>1.4.1</sparkle:version>
+      <sparkle:shortVersionString>1.4.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/stefanskotte/marky/releases/tag/v1.4.1</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<h2 dir="auto">Export for GitHub, and Show code</h2>
+<ul dir="auto">
+<li><strong>File → Export for GitHub…</strong> writes a copy of the file that GitHub can show with its diagrams: each <code class="notranslate">```wavedrom</code> block becomes an SVG image, saved in a <code class="notranslate">wavedrom</code> folder next to the copy, with the block's source folded away under a collapsed <strong>Show code</strong>. Blocks WaveDrom can't read are left as code, and Marky tells you which ones.</li>
+<li>In Marky, each WaveDrom diagram now has a <strong>Show code</strong> toggle under it that reveals its source.</li>
+<li>Opening an exported file in Marky shows the images, with the source still under Show code.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/stefanskotte/marky/releases/download/v1.4.1/Marky-1.4.1.dmg" length="2598362" type="application/x-apple-diskimage"
+                 sparkle:edSignature="c9MscbQogV6TC1ZQTiXwaHnQKkg4ExmWrcpXiK3BFbDXrVzQTabvMTZHMJPtgkyQ3cQOjZxtPfqb8JhUd7DdDw=="/>
+    </item>
+    <item>
       <title>Marky 1.4.0</title>
       <pubDate>Sat, 12 Dec 2026 16:03:51 GMT</pubDate>
       <sparkle:version>1.4.0</sparkle:version>
