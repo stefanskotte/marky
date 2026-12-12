@@ -54,8 +54,16 @@ const ZOOM_MIN: f64 = 0.5;
 const ZOOM_MAX: f64 = 3.0;
 const ZOOM_STEP: f64 = 0.1;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Mode {
+    /// A normal window with a header bar.
+    Full,
+    /// A borderless quick view: Esc or Space closes it, Enter opens the file in a full window.
+    Quick,
+}
+
 impl ViewerWindow {
-    pub fn open(app: &adw::Application, path: &Path) -> ViewerWindow {
+    pub fn open(app: &adw::Application, path: &Path, mode: Mode) -> ViewerWindow {
         let path = absolute(path);
         let view = new_web_view();
         let title = adw::WindowTitle::new("Marky", "");
@@ -90,11 +98,34 @@ impl ViewerWindow {
         search_bar.connect_entry(&search_entry);
 
         let toolbar = adw::ToolbarView::new();
-        toolbar.add_top_bar(&header);
+        if mode == Mode::Full {
+            toolbar.add_top_bar(&header);
+        }
         toolbar.add_top_bar(&search_bar);
-        toolbar.set_content(Some(&view));
 
-        let window = adw::ApplicationWindow::builder().application(app).default_width(980).default_height(900).content(&toolbar).build();
+        let window = adw::ApplicationWindow::builder().application(app).default_width(980).default_height(900).build();
+        if mode == Mode::Quick {
+            let overlay = gtk::Overlay::builder().child(&view).build();
+            let open_full = gtk::Button::builder()
+                .label("Open in Marky")
+                .tooltip_text("Open in a full window (Enter)")
+                .css_classes(["pill", "osd"])
+                .halign(gtk::Align::End)
+                .valign(gtk::Align::Start)
+                .margin_top(12)
+                .margin_end(16)
+                .action_name("win.open-full")
+                .build();
+            overlay.add_overlay(&open_full);
+            toolbar.set_content(Some(&overlay));
+            window.set_decorated(false);
+            window.set_title(Some("Marky Quick View"));
+            let (w, h) = quick_size(&window);
+            window.set_default_size(w, h);
+        } else {
+            toolbar.set_content(Some(&view));
+        }
+        window.set_content(Some(&toolbar));
 
         let state = Rc::new(RefCell::new(State {
             history: History::new(path.clone()),
@@ -108,6 +139,9 @@ impl ViewerWindow {
         let this = ViewerWindow { window, view, title, outline, outline_button, search_bar, search_entry, search_count, state };
         this.connect_find();
         this.install_actions(app);
+        if mode == Mode::Quick {
+            this.install_quick_keys(app);
+        }
         this.connect_signals();
         this.show_current();
         this.window.present();
@@ -147,6 +181,7 @@ impl ViewerWindow {
 
     fn show_current(&self) {
         let path = self.current_path();
+        crate::mark("render start");
         let theme = if adw::StyleManager::default().is_dark() { Theme::Dark } else { Theme::Light };
         let settings = Settings::load();
         let name = path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
@@ -172,6 +207,7 @@ impl ViewerWindow {
         }
         self.update_actions();
         self.watch(&path);
+        crate::mark("render done, loading page");
         self.view.load_html(&html, Some(&base_uri));
     }
 
@@ -340,6 +376,35 @@ impl ViewerWindow {
         }
     }
 
+    /// Esc or Space closes the quick view (unless typing in the find bar); Enter opens a full window.
+    fn install_quick_keys(&self, app: &adw::Application) {
+        let open_full = gio::SimpleAction::new("open-full", None);
+        let (this, app) = (self.clone(), app.clone());
+        open_full.connect_activate(move |_, _| {
+            ViewerWindow::open(&app, &this.current_path(), Mode::Full);
+            this.window.close();
+        });
+        self.window.add_action(&open_full);
+
+        let keys = gtk::EventControllerKey::new();
+        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+        let this = self.clone();
+        keys.connect_key_pressed(move |_, key, _, modifiers| {
+            if this.search_bar.is_search_mode() || !modifiers.is_empty() {
+                return glib::Propagation::Proceed;
+            }
+            match key {
+                gdk::Key::Escape | gdk::Key::space => this.window.close(),
+                gdk::Key::Return | gdk::Key::KP_Enter => {
+                    let _ = WidgetExt::activate_action(&this.window, "win.open-full", None);
+                }
+                _ => return glib::Propagation::Proceed,
+            }
+            glib::Propagation::Stop
+        });
+        self.window.add_controller(keys);
+    }
+
     fn connect_find(&self) {
         let Some(find) = self.view.find_controller() else { return };
         let options = (webkit::FindOptions::CASE_INSENSITIVE | webkit::FindOptions::WRAP_AROUND).bits();
@@ -475,6 +540,19 @@ impl ViewerWindow {
                 this.show_current();
             }
         });
+    }
+}
+
+/// 900 × 700, or 80 % of the first monitor when that is smaller.
+fn quick_size(window: &adw::ApplicationWindow) -> (i32, i32) {
+    let monitor = WidgetExt::display(window)
+        .monitors()
+        .item(0)
+        .and_then(|m| m.downcast::<gdk::Monitor>().ok())
+        .map(|m| m.geometry());
+    match monitor {
+        Some(g) => (900.min(g.width() * 4 / 5), 700.min(g.height() * 4 / 5)),
+        None => (900, 700),
     }
 }
 

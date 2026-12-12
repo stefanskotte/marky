@@ -52,6 +52,14 @@ case "${1:-}" in
 	shot) shift; shot "$@" ;;
 	shots)
 		shot hello -- ;;
+	timing)
+		# Release build: time from start to the first page, cold (first run) and warm (two more).
+		shift
+		run "$XSESSION cargo build -q --release -p marky && dbus-run-session -- bash -c '
+			for i in 1 2 3; do
+				MARKY_DEBUG=1 timeout 8 /target/release/marky ${*:---quick /src/README.md} 2>&1 | grep -m5 \"marky: \" &
+				wait
+			done'" ;;
 	bwrap-thumb)
 		# Privileged only here: Docker otherwise blocks the namespaces bubblewrap needs.
 		docker run --rm -v "$ROOT":/src -v marky-linux-target:/target -v marky-linux-cargo:/opt/cargo/registry \
