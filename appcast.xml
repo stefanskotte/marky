@@ -7,6 +7,20 @@
     <language>en</language>
     <!-- releases: newest first, added by scripts/publish-release.sh -->
     <item>
+      <title>Marky 1.5.1</title>
+      <pubDate>Sat, 12 Dec 2026 23:27:17 GMT</pubDate>
+      <sparkle:version>1.5.1</sparkle:version>
+      <sparkle:shortVersionString>1.5.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <sparkle:fullReleaseNotesLink>https://github.com/stefanskotte/marky/releases/tag/v1.5.1</sparkle:fullReleaseNotesLink>
+      <description><![CDATA[<ul dir="auto">
+<li><strong>Quick Look now draws Mermaid diagrams.</strong> In 1.5.0, pressing Space in Finder showed <code class="notranslate">```mermaid</code> blocks as code instead of diagrams. They are now drawn as in the app, light and dark, with the source under <strong>Show code</strong>.</li>
+<li>If Mermaid's hidden web view stopped while starting, a document could wait for its diagrams indefinitely; it now gives up and shows them as code.</li>
+</ul>]]></description>
+      <enclosure url="https://github.com/stefanskotte/marky/releases/download/v1.5.1/Marky-1.5.1.dmg" length="4803753" type="application/x-apple-diskimage"
+                 sparkle:edSignature="Xv47zzg6XO0bNNRPJIkqgIEtMTll/AyCtpULxlFTC8njl6PC0k/49Dmgm7ZfzdwV9uPoFxWwSuNvQOEMZIAyBA=="/>
+    </item>
+    <item>
       <title>Marky 1.5.0</title>
       <pubDate>Sat, 12 Dec 2026 19:02:10 GMT</pubDate>
       <sparkle:version>1.5.0</sparkle:version>

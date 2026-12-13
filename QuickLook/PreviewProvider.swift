@@ -14,8 +14,14 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
 
         let settings = SharedSettings.group ?? UserDefaults.standard
         // The extension process usually serves many previews, so the renderer is kept between them.
-        guard let output = MarkdownRenderer.renderShared(text, options: settings.renderOptions) else {
+        guard var output = MarkdownRenderer.renderShared(text, options: settings.renderOptions) else {
             throw CocoaError(.fileReadUnknown)
+        }
+        // Mermaid diagrams are drawn by the same hidden web view as in the app, then the page is
+        // rendered again with them. Drawn ones are kept, so the next preview of the file is instant.
+        if let pending = output.mermaidPending, !pending.isEmpty {
+            await MermaidRenderer.shared.draw(pending, within: 8)
+            output = MarkdownRenderer.renderShared(text, options: settings.renderOptions) ?? output
         }
         var attachments: [String: QLPreviewReplyAttachment] = [:]
         let html = RootRelativePaths.resolve(in: output.html, document: url)

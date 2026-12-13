@@ -1,8 +1,7 @@
 # Mermaid test page
 
 Diagrams written in ` ```mermaid ` blocks. Marky draws them (the first one in a session takes a
-moment while Mermaid loads); GitHub draws them too, so they need no export. Quick Look shows them as
-code. In Marky the source is folded away under **Show code**.
+moment while Mermaid loads); GitHub and Quick Look draw them too, so they need no export. In Marky the source is folded away under **Show code**.
 
 ## Flowchart
 

@@ -75,7 +75,7 @@ window.
   Gantt, pie, ER, mind maps and the rest), drawn as images in light and dark with the source under
   **Show code**. Mermaid (~6 MB) is loaded only when a document has a diagram, in a hidden web view that
   runs nothing from the page; the first diagram of a session takes about half a second. GitHub draws these
-  blocks itself, so they need no export. Quick Look shows them as code
+  blocks itself, so they need no export. Quick Look draws them too, with the app's copy of Mermaid
 - **Quick Look**: press Space on a `.md` file in Finder. It uses the app's appearance, font, size, width and
   highlighting settings
 - Reloads automatically when the file changes on disk, keeping your scroll position (works with editors
@@ -173,7 +173,7 @@ github-markdown-css by `scripts/vendor-github-css.py`, and `wavedrom.min.js` by 
 [`Shared/Resources/THIRD-PARTY-LICENSES.txt`](Shared/Resources/THIRD-PARTY-LICENSES.txt), which is also
 shipped inside the app.
 
-The app (not Quick Look) also bundles [Mermaid](https://github.com/mermaid-js/mermaid) (MIT), whose
+The app also bundles [Mermaid](https://github.com/mermaid-js/mermaid) (MIT), whose
 single-file build includes d3, dagre, cytoscape, ELK (EPL 2.0), KaTeX, DOMPurify, Chevrotain and others.
 `mermaid.min.js` and the license texts of all of them,
 [`Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt`](Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt),
