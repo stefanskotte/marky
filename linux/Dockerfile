@@ -9,5 +9,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 ENV RUSTUP_HOME=/opt/rustup CARGO_HOME=/opt/cargo PATH=/opt/cargo/bin:$PATH
 RUN curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable \
+    && cargo install --locked cargo-deb cargo-generate-rpm \
+    && rm -rf /opt/cargo/registry \
     && chmod -R a+w /opt/cargo /opt/rustup
 WORKDIR /src/linux

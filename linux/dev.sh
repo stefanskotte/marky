@@ -52,6 +52,31 @@ case "${1:-}" in
 	shot) shift; shot "$@" ;;
 	shots)
 		shot hello -- ;;
+	package)
+		# .deb, .rpm and .tar.gz for this machine's architecture, or another with
+		# `linux/dev.sh package amd64` (runs the image under emulation). Output: linux/dist/.
+		ARCH="${2:-}"
+		if [ -n "$ARCH" ]; then
+			docker build -q --platform "linux/$ARCH" -t "$IMAGE-$ARCH" linux >/dev/null
+			IMAGE="$IMAGE-$ARCH"
+			run_image() { docker run --rm -i --platform "linux/$ARCH" -v "$ROOT":/src -v "marky-linux-target-$ARCH":/target \
+				-v "marky-linux-cargo-$ARCH":/opt/cargo/registry -e CARGO_TARGET_DIR=/target -w /src/linux "$IMAGE" bash -c "$1"; }
+		else
+			run_image() { run "$1"; }
+		fi
+		run_image 'set -e
+			cargo build --release -p marky
+			V=$(cargo metadata --no-deps --format-version 1 | sed -n "s/.*\"name\":\"marky\",\"version\":\"\([^\"]*\)\".*/\1/p")
+			A=$(uname -m)
+			mkdir -p dist
+			cargo deb -p marky --no-build -o dist/
+			cargo generate-rpm -p app --target-dir /target -o dist/
+			T=$(mktemp -d)/marky-$V-$A; mkdir -p $T/icons
+			cp /target/release/marky data/install.sh data/dk.enhance_it.Marky.desktop data/marky.thumbnailer data/marky-quickview.desktop $T/
+			for s in 16 32 64 128 256 512; do cp data/icons/hicolor/${s}x${s}/apps/dk.enhance_it.Marky.png $T/icons/${s}x${s}.png; done
+			cp ../Shared/Resources/THIRD-PARTY-LICENSES.txt ../Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt $T/
+			tar -C $(dirname $T) -czf dist/marky-$V-$A.tar.gz $(basename $T)
+			ls -la dist/' ;;
 	timing)
 		# Release build: time from start to the first page, cold (first run) and warm (two more).
 		shift

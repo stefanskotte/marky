@@ -1,6 +1,7 @@
 # Marky
 
-A small, fast Markdown viewer for macOS, written in Swift, with a Quick Look extension.
+A small, fast Markdown viewer for macOS, written in Swift, with a Quick Look extension. A Linux version
+(GTK 4 + WebKitGTK, same renderer) is in testing, see [Linux](#linux).
 
 | The app (GitHub style, dark): tabs, Files sidebar, images, code | Quick Look (Space in Finder) |
 |---|---|
@@ -21,6 +22,40 @@ From 1.1.0 on, Marky updates itself (Sparkle): it checks daily, or use Marky →
 
 Open Marky once so macOS registers the Quick Look extension. On first launch Marky offers to become the
 default app for `.md` files (also in Settings).
+
+## Linux
+
+Marky for Linux (in testing) is a viewer plus a quick view, built with GTK 4, libadwaita and WebKitGTK in
+Rust. It uses the Mac app's renderer files unchanged (`Shared/Resources`, Mermaid from `Marky/Resources`),
+so documents look the same, including WaveDrom and Mermaid diagrams, light and dark.
+
+**Install** from the `linux-v…` [Releases](../../releases) (needs GTK 4.12+, libadwaita 1.4+, WebKitGTK 6.0:
+Ubuntu 24.04+, Debian 13+, Fedora 40+, Arch):
+
+- Ubuntu/Debian: `sudo apt install ./marky_<version>-1_amd64.deb`
+- Fedora: `sudo dnf install ./marky-<version>-1.x86_64.rpm`
+- Others: unpack `marky-<version>-<arch>.tar.gz` and run `./install.sh` (installs to `~/.local`, no root)
+
+**Use:** `marky README.md`, or open `.md` files from the file manager. Back/forward through followed links
+(Alt+←/→), outline (Ctrl+Shift+O), find (Ctrl+F), zoom (Ctrl +/−/0), print (Ctrl+P), and reload when the
+file changes, keeping the scroll position. One Marky process serves all windows.
+
+**Quick view** (`marky --quick FILE`): a borderless window; Esc or Space closes it, Enter opens a full
+window.
+
+- **Files (Nautilus):** Space belongs to Nautilus's own previewer, so Marky adds a script "Quick view
+  (Marky)" with **Ctrl+Space**. Marky offers to add it on first start, or run
+  `marky --install-file-manager-integration` (restart Files afterwards with `nautilus -q`).
+- **Dolphin:** right-click a Markdown file → Quick view (service menu installed by the package).
+- **Thumbnails:** file managers that use freedesktop thumbnailers (Nautilus, Nemo, Thunar…) show `.md`
+  files as a small page: the first heading and the opening text, drawn as plain text (WebKit can't draw
+  without a window, and GNOME runs thumbnailers in a sandbox without a display).
+
+**Build and test** (works on a Mac, in Docker): `linux/dev.sh build | test | shots | shot …`, packages with
+`linux/dev.sh package [amd64]` into `linux/dist/`, clean-install checks with
+`linux/tests/install-check.sh ubuntu:24.04|fedora:41`, releases with `scripts/publish-linux-release.sh`
+(tag `linux-v<version>`, never marked latest, Mac release untouched). Design and plan:
+`docs/superpowers/specs/2026-12-12-marky-linux-design.md`, `docs/superpowers/plans/2026-12-12-marky-linux-stage1.md`.
 
 ## Features
 
@@ -119,6 +154,9 @@ Change All…
 | `Shared/` | Renderer (`MarkdownRenderer.swift`), JS libraries, `render.js`, `markdown.css`. Built into both targets |
 | `Marky/` | The app: AppKit tab windows (`WindowManager`) hosting SwiftUI views, WKWebView, folder scanner, find/zoom bridge (`Resources/bridge.js`), settings |
 | `QuickLook/` | Data-based Quick Look preview extension (sandboxed) |
+| `linux/core/` | Marky for Linux, no widgets: renders with the shared JS in JavaScriptCore, page template, paths, links, history, settings, file watching, CLI |
+| `linux/app/` | Marky for Linux, GTK app: viewer and quick view windows, Mermaid, thumbnailer |
+| `linux/data/`, `linux/dev.sh`, `linux/Dockerfile` | Desktop files, icons, service menu, tarball installer; Docker build/test/screenshot harness |
 | `scripts/make-icon.swift` | Recreates the app icon |
 | `project.yml` | XcodeGen spec (the `.xcodeproj` is generated) |
 
@@ -168,3 +206,7 @@ come from `scripts/vendor-mermaid.sh`.
   then too, and added on 2026-12-12, loaded only for documents that use it.
 - [x] **Folder navigation and tabs:** Files sidebar + native tabs (⌘T / ⌘W), done 2026-11-26.
 - [x] **Quick Look relative images**: fixed 2026-11-26 with a read-only sandbox exception.
+- [x] **Linux, stage 1** (viewer + quick view + thumbnails), built 2026-12-13, in testing.
+- [ ] **Linux, stage 2:** tabs, Files sidebar, settings window, Export for GitHub, and an **auto-updater**
+  (requested 2026-12-13; how depends on the install route: package repository, AppImage update info or
+  in-app download of the GitHub release).

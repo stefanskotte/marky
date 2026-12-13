@@ -2,7 +2,8 @@
 name = "marky"
 version.workspace = true
 edition.workspace = true
-license.workspace = true
+description = "A small, fast Markdown viewer with a quick view"
+homepage = "https://github.com/stefanskotte/marky"
 
 [dependencies]
 marky-core = { path = "../core" }
@@ -15,3 +16,54 @@ pangocairo = "0.20"
 serde_json = "1"
 async-channel = "2"
 regex = { version = "1", default-features = false, features = ["std", "unicode-perl"] }
+
+# Paths are relative to this folder; target/release is mapped to the real target directory.
+[package.metadata.deb]
+name = "marky"
+maintainer = "Marky <https://github.com/stefanskotte/marky>"
+copyright = "Marky authors"
+section = "text"
+priority = "optional"
+extended-description = "Renders GitHub-flavoured Markdown (with WaveDrom and Mermaid diagrams), reloads on change, and adds a quick view and thumbnails to file managers."
+depends = "libgtk-4-1 (>= 4.12), libadwaita-1-0 (>= 1.4), libwebkitgtk-6.0-4, libjavascriptcoregtk-6.0-1"
+assets = [
+    ["target/release/marky", "usr/bin/", "755"],
+    ["../data/dk.enhance_it.Marky.desktop", "usr/share/applications/", "644"],
+    ["../data/marky.thumbnailer", "usr/share/thumbnailers/", "644"],
+    ["../data/marky-quickview.desktop", "usr/share/kio/servicemenus/", "644"],
+    ["../data/icons/hicolor/16x16/apps/dk.enhance_it.Marky.png", "usr/share/icons/hicolor/16x16/apps/", "644"],
+    ["../data/icons/hicolor/32x32/apps/dk.enhance_it.Marky.png", "usr/share/icons/hicolor/32x32/apps/", "644"],
+    ["../data/icons/hicolor/64x64/apps/dk.enhance_it.Marky.png", "usr/share/icons/hicolor/64x64/apps/", "644"],
+    ["../data/icons/hicolor/128x128/apps/dk.enhance_it.Marky.png", "usr/share/icons/hicolor/128x128/apps/", "644"],
+    ["../data/icons/hicolor/256x256/apps/dk.enhance_it.Marky.png", "usr/share/icons/hicolor/256x256/apps/", "644"],
+    ["../data/icons/hicolor/512x512/apps/dk.enhance_it.Marky.png", "usr/share/icons/hicolor/512x512/apps/", "644"],
+    ["../../Shared/Resources/THIRD-PARTY-LICENSES.txt", "usr/share/doc/marky/", "644"],
+    ["../../Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt", "usr/share/doc/marky/", "644"],
+]
+
+[package.metadata.generate-rpm]
+name = "marky"
+license = "Unspecified"
+summary = "A small, fast Markdown viewer with a quick view"
+# Built on Ubuntu: the automatic scan would list Ubuntu's library file names; the requires below
+# name the packages instead (their sonames are the same on Fedora).
+auto-req = "no"
+assets = [
+    { source = "target/release/marky", dest = "/usr/bin/marky", mode = "755" },
+    { source = "../data/dk.enhance_it.Marky.desktop", dest = "/usr/share/applications/dk.enhance_it.Marky.desktop", mode = "644" },
+    { source = "../data/marky.thumbnailer", dest = "/usr/share/thumbnailers/marky.thumbnailer", mode = "644" },
+    { source = "../data/marky-quickview.desktop", dest = "/usr/share/kio/servicemenus/marky-quickview.desktop", mode = "644" },
+    { source = "../data/icons/hicolor/16x16/apps/dk.enhance_it.Marky.png", dest = "/usr/share/icons/hicolor/16x16/apps/dk.enhance_it.Marky.png", mode = "644" },
+    { source = "../data/icons/hicolor/32x32/apps/dk.enhance_it.Marky.png", dest = "/usr/share/icons/hicolor/32x32/apps/dk.enhance_it.Marky.png", mode = "644" },
+    { source = "../data/icons/hicolor/64x64/apps/dk.enhance_it.Marky.png", dest = "/usr/share/icons/hicolor/64x64/apps/dk.enhance_it.Marky.png", mode = "644" },
+    { source = "../data/icons/hicolor/128x128/apps/dk.enhance_it.Marky.png", dest = "/usr/share/icons/hicolor/128x128/apps/dk.enhance_it.Marky.png", mode = "644" },
+    { source = "../data/icons/hicolor/256x256/apps/dk.enhance_it.Marky.png", dest = "/usr/share/icons/hicolor/256x256/apps/dk.enhance_it.Marky.png", mode = "644" },
+    { source = "../data/icons/hicolor/512x512/apps/dk.enhance_it.Marky.png", dest = "/usr/share/icons/hicolor/512x512/apps/dk.enhance_it.Marky.png", mode = "644" },
+    { source = "../../Shared/Resources/THIRD-PARTY-LICENSES.txt", dest = "/usr/share/doc/marky/THIRD-PARTY-LICENSES.txt", mode = "644", doc = true },
+    { source = "../../Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt", dest = "/usr/share/doc/marky/THIRD-PARTY-LICENSES-MERMAID.txt", mode = "644", doc = true },
+]
+
+[package.metadata.generate-rpm.requires]
+gtk4 = ">= 4.12"
+libadwaita = ">= 1.4"
+"webkitgtk6.0" = "*"
