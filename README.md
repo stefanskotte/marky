@@ -210,3 +210,8 @@ come from `scripts/vendor-mermaid.sh`.
 - [ ] **Linux, stage 2:** tabs, Files sidebar, settings window, Export for GitHub, and an **auto-updater**
   (requested 2026-12-13; how depends on the install route: package repository, AppImage update info or
   in-app download of the GitHub release).
+
+## License
+
+Marky is released under the [MIT License](LICENSE). The bundled third-party software keeps its own
+licenses (see [Third-party software](#third-party-software)).

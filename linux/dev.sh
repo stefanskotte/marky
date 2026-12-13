@@ -74,7 +74,7 @@ case "${1:-}" in
 			T=$(mktemp -d)/marky-$V-$A; mkdir -p $T/icons
 			cp /target/release/marky data/install.sh data/dk.enhance_it.Marky.desktop data/marky.thumbnailer data/marky-quickview.desktop $T/
 			for s in 16 32 64 128 256 512; do cp data/icons/hicolor/${s}x${s}/apps/dk.enhance_it.Marky.png $T/icons/${s}x${s}.png; done
-			cp ../Shared/Resources/THIRD-PARTY-LICENSES.txt ../Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt $T/
+			cp ../LICENSE ../Shared/Resources/THIRD-PARTY-LICENSES.txt ../Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt $T/
 			tar -C $(dirname $T) -czf dist/marky-$V-$A.tar.gz $(basename $T)
 			ls -la dist/' ;;
 	timing)

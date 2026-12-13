@@ -2,6 +2,7 @@
 name = "marky"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 description = "A small, fast Markdown viewer with a quick view"
 homepage = "https://github.com/stefanskotte/marky"
 
@@ -21,7 +22,8 @@ regex = { version = "1", default-features = false, features = ["std", "unicode-p
 [package.metadata.deb]
 name = "marky"
 maintainer = "Marky <https://github.com/stefanskotte/marky>"
-copyright = "Marky authors"
+copyright = "2026, Stefan Skotte"
+license-file = ["../../LICENSE", "0"]
 section = "text"
 priority = "optional"
 extended-description = "Renders GitHub-flavoured Markdown (with WaveDrom and Mermaid diagrams), reloads on change, and adds a quick view and thumbnails to file managers."
@@ -39,11 +41,12 @@ assets = [
     ["../data/icons/hicolor/512x512/apps/dk.enhance_it.Marky.png", "usr/share/icons/hicolor/512x512/apps/", "644"],
     ["../../Shared/Resources/THIRD-PARTY-LICENSES.txt", "usr/share/doc/marky/", "644"],
     ["../../Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt", "usr/share/doc/marky/", "644"],
+    ["../../LICENSE", "usr/share/doc/marky/", "644"],
 ]
 
 [package.metadata.generate-rpm]
 name = "marky"
-license = "Unspecified"
+license = "MIT"
 summary = "A small, fast Markdown viewer with a quick view"
 # Built on Ubuntu: the automatic scan would list Ubuntu's library file names; the requires below
 # name the packages instead (their sonames are the same on Fedora).
@@ -61,6 +64,7 @@ assets = [
     { source = "../data/icons/hicolor/512x512/apps/dk.enhance_it.Marky.png", dest = "/usr/share/icons/hicolor/512x512/apps/dk.enhance_it.Marky.png", mode = "644" },
     { source = "../../Shared/Resources/THIRD-PARTY-LICENSES.txt", dest = "/usr/share/doc/marky/THIRD-PARTY-LICENSES.txt", mode = "644", doc = true },
     { source = "../../Marky/Resources/THIRD-PARTY-LICENSES-MERMAID.txt", dest = "/usr/share/doc/marky/THIRD-PARTY-LICENSES-MERMAID.txt", mode = "644", doc = true },
+    { source = "../../LICENSE", dest = "/usr/share/doc/marky/LICENSE", mode = "644", doc = true },
 ]
 
 [package.metadata.generate-rpm.requires]
