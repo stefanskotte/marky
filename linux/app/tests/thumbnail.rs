@@ -64,6 +64,15 @@ fn thumbnail_is_fast() {
 }
 
 #[test]
+fn thumbnail_binary_file_fails() {
+    let input = std::env::temp_dir().join(format!("marky-binary-{}.md", std::process::id()));
+    std::fs::write(&input, [0x7f, b'E', b'L', b'F', 0, 0, 0, 1, 2, 3]).unwrap();
+    let o = out("binary");
+    assert!(!thumbnail(&input, &o, 128, true).success());
+    assert!(!o.exists());
+}
+
+#[test]
 fn thumbnail_missing_file_fails() {
     let o = out("missing");
     assert!(!thumbnail(Path::new("/nonexistent/x.md"), &o, 128, true).success());

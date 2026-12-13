@@ -20,7 +20,7 @@ impl Theme {
 /// Document JavaScript never runs: raw HTML in a Markdown file must not run scripts. Same as Mac,
 /// with `file:` for local images (Mac uses its own `marky-doc:` scheme).
 pub const CONTENT_SECURITY_POLICY: &str = "default-src 'none'; img-src * data: blob: file:; media-src * file:; \
-style-src 'unsafe-inline'; font-src data: file:; script-src 'none'";
+style-src 'unsafe-inline'; font-src data: file:; script-src 'none'; base-uri 'none'; form-action 'none'";
 
 /// The Mac app's default look (system font, 16 px, medium width) with a Linux font stack.
 const STYLE_VARS: &str =

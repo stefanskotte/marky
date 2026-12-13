@@ -22,10 +22,17 @@ if [ "${1:-}" = --remove ]; then
 	exit 0
 fi
 
+# Desktop files name the binary by its absolute path: ~/.local/bin isn't always on the session's
+# PATH. KIO only lists user service menus that are executable.
+desktop() { # <source> <destination> <mode>
+	install -d "$(dirname "$2")"
+	sed -e "s|^Exec=marky|Exec=$BIN/marky|" -e "s|^TryExec=marky|TryExec=$BIN/marky|" "$1" > "$2"
+	chmod "$3" "$2"
+}
 install -Dm755 "$HERE/marky" "$BIN/marky"
-install -Dm644 "$HERE/dk.enhance_it.Marky.desktop" "$SHARE/applications/dk.enhance_it.Marky.desktop"
-install -Dm644 "$HERE/marky.thumbnailer" "$SHARE/thumbnailers/marky.thumbnailer"
-install -Dm644 "$HERE/marky-quickview.desktop" "$SHARE/kio/servicemenus/marky-quickview.desktop"
+desktop "$HERE/dk.enhance_it.Marky.desktop" "$SHARE/applications/dk.enhance_it.Marky.desktop" 644
+desktop "$HERE/marky.thumbnailer" "$SHARE/thumbnailers/marky.thumbnailer" 644
+desktop "$HERE/marky-quickview.desktop" "$SHARE/kio/servicemenus/marky-quickview.desktop" 755
 for s in 16 32 64 128 256 512; do
 	install -Dm644 "$HERE/icons/${s}x${s}.png" "$SHARE/icons/hicolor/${s}x${s}/apps/dk.enhance_it.Marky.png"
 done

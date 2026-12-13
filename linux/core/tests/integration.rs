@@ -17,14 +17,16 @@ fn install_nautilus_idempotent() {
     fs::write(&accels, "; my own shortcuts\n<Control>F12 Other script\n").unwrap();
 
     assert!(!nautilus_installed_for(&h));
-    install_nautilus(&h).unwrap();
-    install_nautilus(&h).unwrap();
+    let bin = std::path::Path::new("/home/u/.local/bin/marky");
+    install_nautilus(&h, bin).unwrap();
+    install_nautilus(&h, bin).unwrap();
     assert!(nautilus_installed_for(&h));
 
     let script = h.join(".local/share/nautilus/scripts").join(SCRIPT_NAME);
     let body = fs::read_to_string(&script).unwrap();
     assert!(body.starts_with("#!/bin/sh\n"));
-    assert!(body.contains("marky --quick"));
+    // The absolute path: ~/.local/bin isn't always on the desktop session's PATH.
+    assert!(body.contains("exec '/home/u/.local/bin/marky' --quick \"$1\""), "{body}");
     assert_eq!(fs::metadata(&script).unwrap().permissions().mode() & 0o777, 0o755);
 
     let a = fs::read_to_string(&accels).unwrap();
@@ -36,7 +38,7 @@ fn install_nautilus_idempotent() {
 #[test]
 fn install_nautilus_creates_missing_folders() {
     let h = home("fresh");
-    install_nautilus(&h).unwrap();
+    install_nautilus(&h, std::path::Path::new("/usr/bin/marky")).unwrap();
     assert!(nautilus_installed_for(&h));
     assert!(h.join(".config/nautilus/scripts-accels").exists());
 }

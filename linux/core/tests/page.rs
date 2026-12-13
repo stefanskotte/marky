@@ -5,6 +5,8 @@ use marky_core::settings::{Settings, Style};
 fn page_has_csp_and_theme() {
     let html = page("<p>x</p>", "T", &Settings::default(), Theme::Dark);
     assert!(html.contains("script-src 'none'"));
+    // A <base href> in a document must not redirect relative links and images to another host.
+    assert!(html.contains("base-uri 'none'") && html.contains("form-action 'none'"));
     assert!(html.contains("data-theme=\"dark\""));
     assert!(html.contains("class=\"markdown-body\""));
     assert!(html.contains("<title>T</title>"));

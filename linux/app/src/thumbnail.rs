@@ -5,7 +5,6 @@
 //! and works where GNOME runs thumbnailers (a bubblewrap sandbox without a display). WebKit can't
 //! snapshot a view that isn't on screen, and showing one would flash a window for every file.
 use gtk::glib;
-use marky_core::render::decode_text;
 use regex::Regex;
 use std::path::Path;
 use std::sync::OnceLock;
@@ -15,8 +14,8 @@ const PAGE_W: i32 = 860;
 const PAGE_H: i32 = 1100;
 
 pub fn run(input: &Path, output: &Path, size: u32) -> glib::ExitCode {
-    let Ok(bytes) = std::fs::read(input) else { return glib::ExitCode::FAILURE };
-    if size == 0 || !text_thumbnail(&decode_text(&bytes), input, output, size) {
+    let Ok(text) = marky_core::document::read_document(input) else { return glib::ExitCode::FAILURE };
+    if size == 0 || !text_thumbnail(&text, input, output, size) {
         return glib::ExitCode::FAILURE;
     }
     glib::ExitCode::SUCCESS

@@ -1,5 +1,6 @@
 //! Marky core: rendering, page template, paths and settings (no widgets).
 pub mod cli;
+pub mod document;
 pub mod history;
 pub mod integration;
 pub mod links;

@@ -34,6 +34,9 @@ pub fn after_load(window: &ViewerWindow) {
     }
     window.draw_pending_mermaid();
     debug_eval(window);
+    if window.mode() == Mode::Quick && std::env::var_os("MARKY_DEBUG_AUTOCLOSE").is_some() {
+        window.window.close();
+    }
 }
 
 fn main() -> glib::ExitCode {
@@ -56,7 +59,7 @@ fn main() -> glib::ExitCode {
         Ok(Command::Thumbnail { input, output, size }) => return thumbnail::run(&input, &output, size),
         Ok(Command::InstallIntegration) => {
             let home = PathBuf::from(std::env::var_os("HOME").unwrap_or_default());
-            return match marky_core::integration::install_nautilus(&home) {
+            return match marky_core::integration::install_nautilus(&home, &marky_binary()) {
                 Ok(()) => {
                     let _ = marky_core::settings::Settings::remember_asked_integration(&marky_core::settings::Settings::path());
                     println!(
@@ -118,6 +121,12 @@ fn main() -> glib::ExitCode {
     app.run()
 }
 
+/// This program's absolute path (for the Nautilus script; `~/.local/bin` may not be on the
+/// desktop session's PATH).
+fn marky_binary() -> PathBuf {
+    std::env::current_exe().unwrap_or_else(|_| PathBuf::from("/usr/bin/marky"))
+}
+
 /// Once per user, when Files (Nautilus) is installed: offers to add "Quick view (Marky)" to it.
 fn offer_integration(parent: &adw::ApplicationWindow) {
     use marky_core::integration::{install_nautilus, nautilus_installed_for, ACCEL};
@@ -141,7 +150,7 @@ fn offer_integration(parent: &adw::ApplicationWindow) {
     dialog.set_default_response(Some("add"));
     dialog.connect_response(None, move |_, response| {
         if response == "add" {
-            if let Err(e) = install_nautilus(&home) {
+            if let Err(e) = install_nautilus(&home, &marky_binary()) {
                 eprintln!("marky: couldn't add Quick view to Files: {e}");
             }
         }
